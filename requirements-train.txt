@@ -1,0 +1,15 @@
+# Model training and evaluation (phase1/models/), versions verified on Kaggle (T4 x2).
+# torch 2.11.0 is preinstalled on Kaggle / Colab: do not reinstall it there (chronos-forecasting needs torch>=2.7).
+torch>=2.7
+chronos-forecasting==3.0.0
+transformers==5.20.2
+torch_geometric==2.8.1
+numpy==2.1.3
+pandas==2.3.3
+scipy==1.16.3
+huggingface_hub==1.33.0
+accelerate==1.15.0
+statsmodels==0.15.0             # E8b PM2.5 panel regression only
+pyarrow
+matplotlib
+pytest==8.4.2                   # CPU test suites

@@ -1,0 +1,27 @@
+{
+ "zone_hourly": "G:\\My Drive\\MS AI\\Semester_3\\DLforTimeSpaceGraph\\project\\project\\phase1\\output2\\external\\pm25_zones\\zone_hourly.parquet",
+ "split": "G:\\My Drive\\MS AI\\Semester_3\\DLforTimeSpaceGraph\\project\\project\\phase1\\output2\\model_input\\split.json",
+ "out": "G:\\My Drive\\MS AI\\Semester_3\\DLforTimeSpaceGraph\\project\\project\\phase1\\results\\E8b_pm25",
+ "model": "amazon/chronos-2",
+ "horizons": [
+  1,
+  3,
+  6
+ ],
+ "context": 512,
+ "stride": 3,
+ "configs": [
+  "none",
+  "weather",
+  "traffic",
+  "weather+traffic"
+ ],
+ "future_weather": false,
+ "splits": [
+  "val",
+  "test"
+ ],
+ "batch_size": 256,
+ "device": null,
+ "skip_forecast": false
+}

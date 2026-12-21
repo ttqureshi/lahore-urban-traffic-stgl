@@ -1,0 +1,15 @@
+{
+  "id": "mtayyabtahir/lahore-traffic-02-graph-models",
+  "title": "lahore-traffic-02-graph-models",
+  "code_file": "../../02_kaggle_graph_models.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["mtayyabtahir/lahore-traffic-model-input", "mtayyabtahir/lahore-traffic-code"],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

@@ -1,0 +1,13 @@
+# Data pipeline (phase1/*.py: screenshots -> graph, traffic tables, model_input/)
+numpy>=2.0
+pandas>=2.2
+pyarrow>=15
+scipy
+opencv-python>=4.8
+scikit-image>=0.22
+shapely>=2.0
+geopandas>=1.0
+networkx>=3.0
+osmnx>=2.0
+requests
+matplotlib

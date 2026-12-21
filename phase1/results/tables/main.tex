@@ -1,0 +1,10 @@
+\begin{tabular}{lrrrrrrrrrrrrrrr}
+\toprule
+ & \multicolumn{5}{c}{$h{=}1$ (16 min)} & \multicolumn{5}{c}{$h{=}2$ (32 min)} & \multicolumn{5}{c}{$h{=}4$ (64 min)} \\
+\cmidrule(lr){2-6} \cmidrule(lr){7-11} \cmidrule(lr){12-16}
+Model & MAE & RMSE & F1 & AUROC & AUPRC & MAE & RMSE & F1 & AUROC & AUPRC & MAE & RMSE & F1 & AUROC & AUPRC \\
+\midrule
+Persistence & \textbf{0.011} & \textbf{0.044} & \textbf{0.710} & 0.905 & \textbf{0.617} & \textbf{0.013} & \textbf{0.049} & \textbf{0.663} & 0.884 & 0.549 & \textbf{0.016} & 0.055 & \textbf{0.603} & 0.856 & 0.466 \\
+Historical avg. & 0.018 & 0.053 & 0.563 & \textbf{0.911} & 0.564 & 0.018 & 0.053 & 0.564 & \textbf{0.911} & \textbf{0.564} & 0.018 & \textbf{0.053} & 0.564 & \textbf{0.911} & \textbf{0.564} \\
+\bottomrule
+\end{tabular}

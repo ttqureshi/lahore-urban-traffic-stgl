@@ -1,0 +1,379 @@
+\documentclass{article}
+
+% Numeric, compressed citations (natbib option passed as the NeurIPS template documents).
+\PassOptionsToPackage{numbers,compress}{natbib}
+% [preprint]: author names shown, no line numbers, footer reads "Preprint." (documented style option).
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amsfonts}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{tabularx}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\captionsetup[sub]{font=small,skip=1pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\bibsep}{0pt plus 0.3pt}
+\newcommand{\doi}[1]{}   % DOIs stay in refs.bib but are not printed (space)
+
+\newcommand{\fobs}{f^{\mathrm{obs}}}
+\newcommand{\fmod}{f^{\mathrm{mod}}}
+\newcommand{\fhvy}{f^{\mathrm{hvy}}}
+\newcommand{\fsev}{f^{\mathrm{sev}}}
+
+\title{Lahore Urban Traffic: A Road-Segment Graph Dataset from Map Imagery for Spatiotemporal Congestion Learning}
+
+\author{%
+  Muhammad Tayyab Tahir Qureshi\\
+  Roll no.\ 25280024\\
+  MS Artificial Intelligence
+  \And
+  Rifa Salman\\
+  Roll no.\ 25280059\\
+  MS Artificial Intelligence
+  \And
+  Muhammad Ahmad\\
+  Roll no.\ 25280065\\
+  MS Artificial Intelligence
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Traffic graph models are mostly tested on data from road sensors in California. South Asian megacities have almost no open road-level traffic data. We are building a documented congestion dataset for Lahore from 9,476 Google Maps screenshots with the traffic layer on (113 days, one every ${\sim}$16\,min).
+We cut the main OpenStreetMap roads into 4,577 one-direction segments. Each segment is a node, and 8,031 edges link segments a car can turn between (a line graph).
+For each screenshot and segment we record what share of its length is seen, moderate, heavy and severe; roads under map tiles that failed to load are marked \emph{unknown}.
+We report simple baselines on the first 28 processed days.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Lahore is a megacity of about 13 million people, yet there is no open, road-level record of its traffic.
+Traffic graph neural networks (GNNs) are built and tested on benchmarks such as METR-LA and PEMS~\cite{li2018dcrnn,chen2001pems,liu2023largest}. These come from loop detectors, sensors buried in freeways of rich cities.
+Such sensors are rare in South Asia. Cities in poorer countries also differ in free-flow speed and road layout~\cite{akbar2023fast}, so it is unclear if these models carry over. One public source does exist: the coloured traffic layer of Google Maps.
+
+\textbf{Objectives.}
+(i)~Build a reliable, documented graph dataset of congestion on Lahore's road segments from these screenshots;
+(ii)~study how congestion \emph{starts}, \emph{lasts} and \emph{clears};
+(iii)~test whether knowing which roads connect helps beyond models that only look at each road's own history;
+(iv)~optionally, study how congestion and PM2.5 (fine dust in the air) relate by area.
+\textbf{What we do not claim.}
+Labels are the colours Google draws, not measured speeds, so we make no claims in km/h. If congestion appears on connected roads one after another, we call it a lagged association, not proof that one jam caused the next.
+
+%=====================================================================
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Spatiotemporal graph forecasting.}
+DCRNN models traffic as diffusion on a directed graph in a recurrent encoder--decoder~\cite{li2018dcrnn}; STGCN uses convolutional temporal blocks~\cite{yu2018stgcn}.
+Graph WaveNet adds forward/backward diffusion and a self-adaptive adjacency (a road-to-road link matrix learned from data) to dilated gated convolutions~\cite{wu2019graphwavenet}. AGCRN and MTGNN also learn the graph~\cite{bai2020agcrn,wu2020mtgnn}. STAEformer and PDFormer use attention, the latter with propagation delays~\cite{liu2023staeformer,jiang2023pdformer}. The simple STID is a strong baseline~\cite{shao2022stid}.
+Kinematic-wave (LWR) theory~\cite{lighthill1955kinematic,richards1956shock} says jams move along roads as waves, a reason to link neighbouring segments; 16-minute colours cannot test waves, so it is only a prior.
+
+\textbf{Benchmarks and map-derived traffic.}
+Most of this work uses Californian loop detectors (METR-LA, PEMS~\cite{chen2001pems}; LargeST~\cite{liu2023largest}). Traffic4cast used GPS data from vehicles in European and North American cities~\cite{kreil2020traffic4cast}.
+Google's traffic layer has been saved in Dhaka~\cite{pramanik2020dhaka} and elsewhere, but for small areas and with no released graph dataset.
+
+\textbf{Congestion states, missing data, foundation models.}
+Most work predicts speed; fewer studies predict congestion events~\cite{jin2023stgnpp}. Jam starts are rare, so they need precision--recall scores~\cite{saito2015prc}. Missing values are handled by masking and decay~\cite{che2018grud}. Foundation models (large models pretrained on many time series) forecast new data with no training (zero-shot)~\cite{das2024timesfm,ansari2024chronos,woo2024moirai}, but handle one series at a time and are untested on map colours.
+
+\textbf{Gap.}
+No open road-level graph dataset of congestion exists for a South Asian megacity. Screenshot labels are noisy and some roads are not visible in every image. And how congestion \emph{states} start, last and clear is little studied compared with speed.
+
+%=====================================================================
+\section{Methodology}
+\label{sec:method}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.86\textwidth,trim=0 103 0 0,clip]{figures/fig1_pipeline.pdf}
+  \caption{Pipeline on a real screenshot (2025-06-11 19:52, central Lahore). (a)~Google traffic layer. (b)~Pixel classes along the drawn traffic lines. (c)~Per-segment congestion score $s$ (\cref{eq:score}); grey segments are masked.}
+  \label{fig:pipeline}
+\end{figure}
+
+\Cref{fig:pipeline} shows the pipeline. As the course asks, we describe each step with the noise it adds.
+
+\subsection{Data collection}
+We found no open road-level traffic data for Lahore. So we used an archive of Google Maps screenshots of the city with the traffic layer on, provided by the course TA, Aleem Shakeel: 9,476 PNGs from 2025-06-11 to 2025-10-14 (113 days), one about every 16\,min, each $6800\times7600$\,px (${\approx}4$\,m/px, about $28\times31$\,km), 262\,GB in total.
+No images exist for 13 days (2025-07-10, 08-02 to 08-12, 08-17) and a few days are short.
+File names give local time (assumed UTC+5). Gaps between images vary a little, so we use the real timestamps.
+
+\subsection{Compiling and noise removal}
+\textbf{Failed tiles and blank images.}
+Google draws the map in $256\times256$\,px tiles. Some fail to load and show as flat grey blocks (failed tiles).
+We find them by colour and mark roads under them as \emph{unknown}, never free. 17.1\% of processed screenshots have failed tiles (\cref{fig:quality}a).
+51 screenshots are blank; they give $\fobs\approx0$ and we filter them out using the per-image table.
+\textbf{Colour classes.}
+We sort traffic-line pixels by colour (in HSV space) into free (green), moderate (orange), heavy (red) and severe (dark red), using the thresholds from our first prototype. We re-tuned only the heavy/severe split. It now looks at the line centre with a cut at $V{=}205$, midway between heavy ($V{=}242$) and severe ($V{=}169$). This ignores the dark, blurred line edges that made heavy lines look severe.
+\textbf{Direction side.}
+On two-way roads Google draws either one shared line or two parallel lines. Pakistan drives on the left, so each direction reads the left-hand line.
+\textbf{Run cleaning.}
+We drop coloured runs shorter than 8\,m as noise. Runs touching a junction must be longer than 6\,px. A short gap between two coloured runs is split between them, not filled with the worse colour.
+\textbf{Off-image roads.} 8 segments lie fully and 8 partly outside the screenshot. Unseen length is unknown; we mask (leave out) these segments.
+
+\subsection{Road graph construction}
+\textbf{Roads.}
+We take Lahore's OpenStreetMap road network, downloaded with OSMnx~\cite{boeing2017osmnx} on 2025-06-11, and keep the main road classes (motorway to tertiary, with links).
+The script behind our first prototype graph had been lost. We rewrote it and checked that the new main-road graph (6,302 nodes, 12,426 directed pieces) is identical to the prototype.
+\textbf{Coverage filter.}
+We keep a piece only if a Google line covers at least half its length (median over 6 reference screenshots). 8,048 pieces remain.
+\textbf{Segments.}
+We join kept pieces along the road, and split long ones, into one-direction segments of 200--1000\,m target length (median 446\,m, mean 423.5\,m). A two-way road gives one segment per direction.
+\textbf{Line graph.}
+Colour belongs to a road, not a junction. So each road segment (one direction of a road) becomes a node; an arrow from node $A$ to node $B$ means a car can drive from segment $A$ straight into segment $B$ at a junction. U-turns are not edges.
+\Cref{fig:linegraph} shows this for one junction: six one-direction segments (A--F) become six nodes, and the six allowed moves become six arrows.
+The graph has $N{=}4{,}577$ nodes, 8,031 edges (on average 1.75 outgoing edges per node; 0.04\% of the adjacency, the node-by-node link matrix, is non-zero) and 1,938\,km of road. The largest strongly connected part (all nodes reachable from each other) has 4,082 nodes. Edges are stored as a PyTorch-Geometric \texttt{edge\_index}, a $2\times8031$ list of (from, to) pairs.
+The graph and the map-to-pixel alignment are \emph{frozen}: the same for all images.
+
+\begin{figure}[t]
+  \centering
+  \begin{minipage}[b]{0.40\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig2_city_map.pdf}
+    \caption{Lahore's 4,577 directed segments by road class (left) and mean congestion score $s$ at 17--21\,h over the first 14 days (right); triangles: the 7 usable PM2.5 sensors.}
+    \label{fig:graph}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.57\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig3_line_graph_schematic.pdf}
+    \caption{How roads become a graph (schematic of one junction). (a)~Each road gives one segment per direction (A--F). (b)~Each segment is a node; an arrow means a car can drive from one segment straight into the next. U-turns (e.g.\ A$\to$B) are not edges. Our graph applies this at every junction: 4,577 nodes, 8,031 edges.}
+    \label{fig:linegraph}
+  \end{minipage}
+\end{figure}
+
+\subsection{Traffic labels and data structure}
+For screenshot $t$ and segment $i$, we read the colour every ${\sim}1$\,px along the segment's line. We sum these by length into shares of the \emph{full} length: $\fobs_{it}$ (seen: tile loaded and inside the image), $\fmod_{it}$, $\fhvy_{it}$ and $\fsev_{it}$. So $\fmod+\fhvy+\fsev\le\fobs\le1$ and free $=\fobs-\fmod-\fhvy-\fsev$. The congestion score is
+\begin{equation}
+  s_{it}=\bigl(\fmod_{it}+2\fhvy_{it}+3\fsev_{it}\bigr)\big/\bigl(3\,\fobs_{it}\bigr)\in[0,1],\qquad\text{defined only where }\fobs_{it}\ge0.5 .
+  \label{eq:score}
+\end{equation}
+\textbf{A real datapoint.}
+Segment~1 (Wellington Mall/Tufail Road, secondary, 208.7\,m) at 2025-06-11 14:11:15 has $\fobs{=}1.00$, $\fmod{=}0.10$, $\fhvy{=}0.15$, $\fsev{=}0.20$: 55\% free and $s{=}0.33$. Segment~0 at the same time has $\fobs{=}0.68$ and no colour, i.e.\ 68\% free and 32\% unknown, not free (\cref{tab:examples}).
+We store data as a long table (one row per screenshot and segment; ${\approx}43$\,M rows when complete). We reshape it into an array $X\in\mathbb{R}^{T\times N\times C}$ (time $\times$ segment $\times$ feature) with mask $\fobs\ge0.5$, fixed node features (road class, length, one-way, bridge, tunnel, direction observed, share inside image) and a per-screenshot table (\cref{tab:dataset,tab:files}).
+
+\begin{table}[t]
+  \centering
+  \begin{minipage}[t]{0.55\textwidth}
+  \caption{Dataset summary. $^\dagger$: the 28 days processed so far (2025-06-11 to 07-08, 2,449 screenshots).}
+  \label{tab:dataset}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Item & Value \\
+    \midrule
+    Screenshots & 9,476 PNG, $6800\times7600$\,px, 262\,GB \\
+    Days / span & 113 / 2025-06-11 to 10-14 (13 missing) \\
+    Interval$^\dagger$ & median 16.3\,min (IQR 16.0--16.3), max 18.1 \\
+    Nodes / edges & 4,577 segments (1,938\,km) / 8,031 \\
+    Dynamic features & observed, moderate, heavy, severe \\
+    Static features & class, length, one-way, bridge, tunnel, \dots \\
+    Processed$^\dagger$ & 28 days, 2,449 screenshots, 11.2\,M rows \\
+    Failed tiles$^\dagger$ & 15.9\% of images; 12.1\% lose $>$20\% \\
+    & (mean 3.4\% of image area) \\
+    Cells $\fobs\geq0.5$$^\dagger$ & 88.2\% (93.3\% on images $\le$20\% failed) \\
+    Mean $\fobs$$^\dagger$ & 85.3\% \\
+    PM2.5 & 22 low-cost sensors, hourly; 7 usable \\
+    \bottomrule
+  \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.42\textwidth}
+  \caption{Example rows (2025-06-11 14:11:15). Top: traffic table, shares of full length. Bottom: segment table.}
+  \label{tab:examples}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}rrrrr@{}}
+    \toprule
+    seg & obs. & mod. & heavy & severe \\
+    \midrule
+    0 & 0.682 & 0.000 & 0.000 & 0.000 \\
+    1 & 1.000 & 0.101 & 0.146 & 0.201 \\
+    2 & 1.000 & 0.000 & 0.000 & 0.132 \\
+    \bottomrule
+  \end{tabular}\\[4pt]
+  \begin{tabular}{@{}rlrrl@{}}
+    \toprule
+    seg & name (class) & len.\,m & cov. & 1-way \\
+    \midrule
+    0 & Wellington Mall (sec.) & 535.6 & 0.697 & no \\
+    1 & Wellington M.\ +1 (sec.) & 208.7 & 1.000 & no \\
+    2 & Katchery Road (sec.) & 216.8 & 1.000 & yes \\
+    \bottomrule
+  \end{tabular}
+  \end{minipage}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Dataset files: one row's meaning and key columns. Tables join on \texttt{seg\_id} (0--4576, also the node index) or the tz-aware \texttt{timestamp}.}
+  \label{tab:files}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\textwidth}{@{}llX@{}}
+    \toprule
+    File & One row = & Key columns \\
+    \midrule
+    \texttt{segments.parquet} & directed segment (node) & seg\_id, name, road\_type, oneway, lanes, length\_m, google\_coverage, geometry \\
+    \texttt{segments\_static.parquet} & segment & direction\_observed (two lines drawn), frac\_in\_image \\
+    \texttt{adjacency.parquet}, \texttt{edge\_index.npy} & edge (src drives into dst) & src, dst, via\_node, dist\_m; $2\times8031$ array \\
+    \texttt{traffic\_<day>.parquet} & segment $\times$ screenshot & timestamp, seg\_id, frac\_observed, frac\_moderate, frac\_heavy, frac\_severe \\
+    \texttt{timestamps.parquet} & screenshot & timestamp, failed\_tile\_frac, n\_segments\_observed \\
+    \texttt{pm25\_hourly.parquet} & PM2.5 sensor-hour & location\_id, timestamp, has\_data, pm25, relative humidity, temperature \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/fig5_quality_rerun.pdf}
+  \caption{Data quality (28 processed days). (a)~Failed-tile share per screenshot: 16\% have some, 12\% exceed 0.2. (b)~Per segment, share of screenshots with $\fobs\ge0.5$, on clean images and on all images. (c)~Segment lengths by road class; dashed line: 100\,m (462 segments are shorter).}
+  \label{fig:quality}
+\end{figure}
+
+\subsection{External data}
+Hourly PM2.5 comes from OpenAQ~\cite{openaq}: 22 low-cost sensors (21 AirGradient, 1 Clarity).
+A health check (hours present, longest gap, outliers, agreement with nearby sensors) marks 7 as usable (${\ge}75\%$ of hours, no gap over 14 days). Nearby sensors agree closely (daily $r$ 0.97--0.99).
+Weather will come from Open-Meteo (ECMWF IFS, ${\sim}9$\,km grid).
+
+\subsection{Experimental setup for the preliminary baselines}
+We split the 28 processed days in time order: train 2025-06-11 to 06-30 (20 days), validation 07-01 to 07-04 (Tue--Fri, 4 days), test 07-05 to 07-08 (Sat--Tue, 4 days).
+We predict $h\in\{1,2,4\}$ screenshots ahead (${\approx}16/32/64$\,min). We skip pairs whose real gap is over $1.5\times$ the planned one.
+\emph{Task A} predicts the score $s_{i,t+h}$, scored only where it is defined (masking).
+\emph{Task B} calls a segment congested, $c_{it}=\mathbb{1}[(\fhvy+\fsev)/\fobs\ge0.2]$, when at least 20\% of its seen length is heavy or severe. It predicts emergence, $P(c_{t+h}{=}1\mid c_t{=}0)$, and persistence, $P(c_{t+h}{=}1\mid c_t{=}1)$; dissipation (clearing) is the opposite of persistence.
+Baselines: \emph{persistence} (the next value equals the current one); a \emph{historical average} (HA), the training mean per segment, 30-min time slot and weekday/weekend; and gradient-boosted trees (GBM, ${\le}250$ iterations chosen on validation, 1\,M training rows) on past values, time and fixed road attributes. GBM$+$nbr also gets the mean state of the roads just before and after.
+Metrics: MAE/RMSE (Task~A); AUROC and AUPRC (Task~B), which score how well positives are ranked above negatives (AUPRC focuses on rare positives).
+
+%=====================================================================
+\section{Preliminary Results}
+\label{sec:results}
+
+\begin{table}[t]
+\centering
+\caption{Preliminary baselines on the 4-day test set (setup in \cref{sec:method}). Best per column in bold.}
+\label{tab:results}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{MAE $\downarrow$} & \multicolumn{3}{c}{RMSE $\downarrow$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Task A: regression of $s$ & $h{=}1$ & $h{=}2$ & $h{=}4$ & $h{=}1$ & $h{=}2$ & $h{=}4$ \\
+\midrule
+Persistence$^a$ & \textbf{0.0089} & \textbf{0.0100} & \textbf{0.0117} & 0.0385 & 0.0415 & 0.0462 \\
+Historical average & 0.0135 & 0.0135 & 0.0135 & 0.0447 & 0.0447 & 0.0447 \\
+GBM & 0.0098 & 0.0109 & 0.0124 & 0.0337 & \textbf{0.0359} & 0.0389 \\
+GBM $+$nbr & 0.0098 & 0.0109 & 0.0124 & \textbf{0.0336} & \textbf{0.0359} & \textbf{0.0388} \\
+\midrule
+& \multicolumn{3}{c}{AUROC $\uparrow$} & \multicolumn{3}{c}{AUPRC $\uparrow$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\multicolumn{7}{@{}l}{\emph{Task B: emergence} (test positive rate 0.4, 0.5, 0.6\%)} \\
+Persistence$^b$ & 0.500 & 0.500 & 0.500 & 0.004 & 0.005 & 0.006 \\
+Historical average & 0.824 & 0.827 & 0.832 & 0.129 & 0.148 & 0.186 \\
+GBM & 0.954 & 0.944 & 0.932 & \textbf{0.177} & 0.175 & \textbf{0.203} \\
+GBM $+$nbr & \textbf{0.956} & \textbf{0.949} & \textbf{0.934} & 0.172 & \textbf{0.177} & 0.193 \\
+\multicolumn{7}{@{}l}{\emph{Task B$'$: persistence of congestion} (test positive rate 65.8, 60.7, 54.0\%)} \\
+Persistence$^b$ & 0.500 & 0.500 & 0.500 & 0.658 & 0.607 & 0.540 \\
+Historical average & 0.682 & 0.702 & 0.737 & 0.797 & 0.776 & 0.757 \\
+GBM & 0.745 & 0.749 & 0.770 & 0.839 & 0.812 & 0.785 \\
+GBM $+$nbr & \textbf{0.748} & \textbf{0.752} & \textbf{0.772} & \textbf{0.840} & \textbf{0.815} & \textbf{0.788} \\
+\bottomrule
+\end{tabular}
+
+\vspace{1pt}
+{\footnotesize $^a$Where $s_t$ is masked (7\% of test targets at $h{=}1$), persistence falls back to HA. $^b$Constant score within each conditioned subset, so AUROC $=0.5$ and AUPRC $=$ positive rate.}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figures/fig4_temporal_rerun.pdf}
+  \caption{(a)~Share of observed length drawn heavy or severe by hour (28 days; band: IQR across days); peaks at about 18:00 (weekdays, ${\sim}2.0\%$) and 20:00 (Sat--Sun, ${\sim}1.5\%$). (b)~Images per day in the archive; hatched: no images (13 days); outlined: processed so far (28 days).}
+  \label{fig:temporal}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/fig6_pm25.pdf}
+  \caption{\emph{Exploratory, not causal.} (a)~Daily PM2.5, median of the 7 usable sensors (black) and individual sensors (grey), June--October 2025; Jul--Sep values are inflated by humidity. (b)~Hourly mean PM2.5 (solid) and city heavy$+$severe share (dashed) over the 14 processed days ($r{=}-0.44$); the boundary-layer cycle and night-time sources are plausible confounders.}
+  \label{fig:pm25}
+\end{figure}
+
+\textbf{Baselines (\cref{tab:results}).}
+For predicting the score, persistence has the lowest MAE at all three horizons (0.0089/0.0100/0.0117). GBM has the lowest RMSE, so it makes fewer large errors. HA is weakest here (MAE 0.0135).
+Emergence is rare (test positive rate 0.4--0.6\%). GBM has the best AUROC (0.93--0.96) and now also beats HA on AUPRC (0.177/0.175/0.203 vs.\ 0.129/0.148/0.186), but AUPRC stays low.
+Persistence of congestion is easier (positive rate 54--66\%); GBM beats HA by 0.03--0.06 AUROC.
+Neighbour features still change any metric by at most 0.01, in both directions. With 28 days and a simple neighbour mean, this says nothing yet for or against the graph.
+
+\textbf{Daily patterns (\cref{fig:temporal}).} Congestion is lowest around 04:00. It peaks at about 18:00 on weekdays and 20:00 on Sat--Sun, yet even then only ${\sim}1.5$--$2\%$ of seen length is heavy or severe.
+\textbf{Exploratory PM2.5.} Over the first 14 days, the hourly city congestion and the median PM2.5 of the usable sensors move in opposite directions ($r{=}-0.44$, 24 hourly means; PM2.5 peaks at night; \cref{fig:pm25}). This is not cause and effect: a shallower air layer and other sources at night may explain it, so the planned analysis controls for weather.
+
+\textbf{Caveats.} Only 28 pre-monsoon days (06-11 to 07-08); a 4-day test set (07-05 to 07-08, Sat--Tue), test rows sampled to 1\,M per horizon; GBM used ${\ge}232$ of 250 iterations in 17 of 18 runs.
+
+%=====================================================================
+\section{Current Progress and Challenges}
+\label{sec:progress}
+
+\textbf{Done:} frozen graph; extraction pipeline that can stop and resume, with quality checks; 28 days extracted (full run in progress); PM2.5 dataset and health report; dataset guide; baselines. \textbf{Remaining:} all 113 days, weather, graph models, ablations (removing one part to test it), PM2.5 analysis.
+
+\textbf{Challenges.}
+\emph{Scale:} 262\,GB of images, at first ${\sim}40$\,s per image. One HSV conversion per image, cached drawn lines and tile-by-tile work cut this to ${\sim}7$--13\,s, with at most 1.3\,GB of memory.
+\emph{Robustness:} memory crashes and a full disk led to a safer runner (atomic writes, worker restarts, disk checks, resume).
+\emph{Failed tiles} affect ${\sim}17\%$ of screenshots.
+\emph{First prototype:} we rebuilt the lost graph script until the graphs matched exactly. Our first prototype also labelled roads under failed tiles as free and read the wrong-side line for each direction. Both are fixed. We are ${\sim}95\%$ sure of the left-side rule from two separate checks (colours stay continuous where divided roads begin or end, and queue shapes).
+\emph{Coverage:} Google draws traffic on only part of the network, so we keep ${\sim}57\%$ of main-road length. 8 segments are off-image, and 462 are shorter than 100\,m, where a few pixels swing the shares.
+\emph{PM2.5:} cheap sensors read high in humid air; only PM2.5 is measured.
+\emph{Sampling} is irregular; \emph{labels} are map colours, not speeds.
+\textbf{Limitations:} one city, one season block (June--October 2025), and Google does not publish how it picks colours.
+
+%=====================================================================
+\section{Future Work}
+\label{sec:future}
+
+\textbf{Data and inputs.} Finish extraction, add weather, and build a table of congestion events (start, peak, duration, clearing). Add a mask channel and the time since each road was last seen~\cite{che2018grud}. Use a masked loss (only on seen targets) and, in the first layer, average only over seen neighbours (Lecture~7).
+
+\textbf{Baseline ladder} (by Lecture~7 composition type):
+(1)~persistence/HA;
+(2)~per-segment GBM;
+(3)~shared-weight LSTM/TCN (factorised, no pooling);
+(4)~GCN-GRU/DCRNN (recurrent mixing)~\cite{li2018dcrnn};
+(5)~Graph WaveNet (block-level)~\cite{wu2019graphwavenet} with forward/backward transition matrices $P_f{=}A/\mathrm{rowsum}(A)$, $P_b{=}A^\top/\mathrm{rowsum}(A^\top)$ plus an adaptive adjacency, a link matrix learned from separate source/target embeddings. We keep only the top-$k$ entries per row (a full $4{,}577^2$ matrix has 21\,M entries).
+
+\textbf{Main experiment: adjacency ablation.}
+As in Graph WaveNet's Table~3, we train the same model with identity / forward / forward$+$backward / adaptive / all link matrices. Identity sees no neighbours: it is the time-only control and answers objective~(iii) directly (3 seeds, split by road class and peak/off-peak).
+
+\textbf{Tasks.}
+Classify emergence and persistence, with AUPRC as the main metric. Also model how long a jam lasts with \emph{survival analysis} (time-to-event; Cox model~\cite{cox1972regression}), which handles censoring: jams whose end we never see due to gaps or night-time.
+Zero-shot Chronos, TimesFM and Moirai~\cite{ansari2024chronos,das2024timesfm,woo2024moirai} give a ``pretrained, no graph'' comparison (Lecture~8); effects between roads are lagged associations, not proven cause.
+\textbf{PM2.5 (optional):} relate the mean congestion of segments within 1--2\,km of each usable sensor to its hourly PM2.5, with weather controls; sensor values are never copied onto roads.
+
+\textbf{Timeline.}
+\textbf{W1}~finish extraction; freeze targets, masks, splits; label-noise audit.
+\textbf{W2}~weather join; GBM, LSTM/TCN; masked-loss pipeline; event table.
+\textbf{W3}~GCN-GRU/DCRNN and Graph WaveNet.
+\textbf{W4}~adjacency ablation; foundation-model zero-shot.
+\textbf{W5}~survival analysis; optional PM2.5; error maps.
+\textbf{W6}~final runs (3 seeds), write-up.
+
+%=====================================================================
+{\footnotesize
+\setlength{\bibsep}{1pt}
+\bibliographystyle{abbrvnat}
+\bibliography{refs}
+}
+
+\section*{LLM Usage Statement}
+{\small We used Claude (Anthropic) as a coding and research assistant. It helped write and debug the preprocessing pipeline (graph construction, colour extraction, the resumable runner), run the analyses and baselines; and search for and verify literature. The report was written by us, with LLM assistance utilised for correcting grammatical issues and formatting LaTeX syntax. All design decisions (graph definition, label rules, masking, splits and research questions) were made by us, and all results and text were reviewed by us. Every citation was checked against its source, and all reported numbers come from our own output files.}
+
+\end{document}

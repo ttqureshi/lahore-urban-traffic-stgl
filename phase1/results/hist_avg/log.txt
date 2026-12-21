@@ -1,0 +1,5 @@
+10:44:40 data T=9429 N=4577 F=12 split={'train': (0, 6576), 'val': (6576, 7552), 'test': (7552, 9429)} time-of-day from times.npy; device=cpu
+10:46:00 hist_avg table built from train; time bins from times.npy
+10:46:01 predicting val (961) and test (1847) anchors
+10:47:00 val-tuned cuts [0.2041015625, 0.2041015625, 0.2041015625]
+10:48:55 done in 4.4 min -> G:\My Drive\MS AI\Semester_3\DLforTimeSpaceGraph\project\project\phase1\results\hist_avg

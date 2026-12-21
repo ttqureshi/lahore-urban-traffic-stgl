@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Undirected traffic graph vs Google</title>
+<style>
+  :root { --bg:#1d1f22; --panel:#2a2d31; --line:#3a3e44; --text:#e6e6e6; --muted:#9aa0a6; --accent:#2ee6a6; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
+              font:13px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; overflow:hidden; }
+  #bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:8px 12px;
+         background:var(--panel); border-bottom:1px solid var(--line); }
+  #bar .grp { display:flex; gap:6px; align-items:center; padding-right:10px; border-right:1px solid var(--line); }
+  #bar .grp:last-child { border-right:0; }
+  button, select { background:#33373c; color:var(--text); border:1px solid #474c53; border-radius:6px;
+                   padding:5px 10px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.on { background:var(--accent); color:#111; border-color:var(--accent); }
+  .muted { color:var(--muted); }
+  .wl input { width:70px; vertical-align:middle; }
+  #road { background:#33373c; color:var(--text); border:1px solid #474c53; border-radius:6px; padding:5px 10px; font:inherit; width:210px; }
+  #roadCount { color:var(--muted); white-space:nowrap; }
+  #roadGrp { flex-wrap:wrap; }
+  #chips { display:contents; }
+  .chip { background:#1f4d40; border:1px solid var(--accent); border-radius:12px; padding:2px 2px 2px 9px; white-space:nowrap; }
+  .chip b { cursor:pointer; padding:0 6px; color:var(--muted); }
+  .chip b:hover { color:#fff; }
+  #zoom, #pos { color:var(--muted); font-variant-numeric:tabular-nums; min-width:90px; }
+  #main { position:absolute; top:var(--barh,46px); bottom:0; left:0; right:0; display:flex; }
+  .pane { position:relative; flex:1; overflow:hidden; background:#000; cursor:grab; }
+  .pane.drag { cursor:grabbing; }
+  .pane + .pane { border-left:2px solid var(--line); }
+  .pane img { position:absolute; left:0; top:0; transform-origin:0 0; user-select:none; -webkit-user-drag:none;
+              pointer-events:none; }
+  .pane.pix img { image-rendering:pixelated; }
+  canvas.vec { position:absolute; left:0; top:0; pointer-events:none; }
+  #vO { opacity:.7; }
+  .title { position:absolute; left:8px; top:8px; z-index:5; background:rgba(0,0,0,.65);
+           padding:3px 8px; border-radius:4px; pointer-events:none; max-width:90%;
+           white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cross { position:absolute; z-index:4; pointer-events:none; display:none; }
+  .cross::before, .cross::after { content:""; position:absolute; background:#ff2bd6; }
+  .cross::before { left:-14px; top:-1px; width:28px; height:2px; }
+  .cross::after  { left:-1px; top:-14px; width:2px; height:28px; }
+  .legend { position:absolute; right:8px; top:8px; z-index:5; background:rgba(0,0,0,.65); padding:6px 10px;
+            border-radius:4px; pointer-events:none; line-height:1.7; }
+  .legend i { display:inline-block; width:22px; height:4px; margin-right:6px; vertical-align:middle; border-radius:2px; }
+  .hint { position:absolute; right:8px; bottom:8px; z-index:5; color:var(--muted); background:rgba(0,0,0,.55);
+          padding:3px 8px; border-radius:4px; pointer-events:none; }
+  .err { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center;
+         padding:30px; color:#ffb4a8; z-index:6; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <div class="grp"><b>Undirected graph (one edge per road)</b></div>
+  <div class="grp">
+    <button id="mSide" class="on">Side by side</button>
+    <button id="mOver" title="Graph on top of the screenshot">Overlay</button>
+    <span id="opWrap" class="wl muted" style="display:none">opacity <input id="op" type="range" min="0" max="100" value="70"></span>
+  </div>
+  <div class="grp">
+    <button id="fit" title="Whole image (or double-click)">Fit</button>
+    <button id="z1" title="1 screenshot pixel = 1 screen pixel">1:1</button>
+    <span id="zoom">-</span>
+  </div>
+  <div class="grp" id="roadGrp">
+    road <input id="road" list="roadList" placeholder="type a road, Enter = add" autocomplete="off"
+                title="Every added road becomes a chip; roads whose name contains ANY chip are drawn. Commas add several at once. Backspace in an empty box removes the last chip.">
+    <datalist id="roadList"></datalist>
+    <span id="chips"></span>
+    <button id="roadMain" title="Ferozepur, Canal, Multan, Jail, Mall, Maulana Shaukat Ali, G.T., Walton, Ghazi Road">main roads</button>
+    <button id="roadClear" title="Remove all chips (draw every road)">clear</button>
+    <span id="roadCount"></span>
+  </div>
+  <div class="grp">
+    <button id="prev">&larr;</button>
+    <select id="spot"></select>
+    <button id="next">&rarr;</button>
+  </div>
+  <div class="grp wl muted">line width: green <input id="wG" type="range" min="0.5" max="6" step="0.5" value="1.5">
+    traffic <input id="wT" type="range" min="0.5" max="8" step="0.5" value="2.5"></div>
+  <span id="pos"></span>
+</div>
+
+<div id="main">
+  <div class="pane" id="pL"><div class="title">Google screenshot (original)</div><img id="iL" alt=""><div class="cross" id="cL"></div></div>
+  <div class="pane" id="pR"><div class="title">graph_undirected: one line per road, two where Google shows each direction</div><canvas class="vec" id="vR"></canvas><div class="cross" id="cR"></div>
+    <div class="legend"><i style="background:#28e6aa"></i>green (free)<br><i style="background:#faaa28"></i>yellow / orange<br>
+      <i style="background:#e62828"></i>red<br><i style="background:#8c141e"></i>dark red<br><span class="muted">two lines = left (from_node &rarr; other) and right (other &rarr; from_node)</span></div>
+    <div class="hint">scroll = zoom &middot; drag = pan &middot; double-click = fit &middot; keys: + - 0 &larr; &rarr;</div></div>
+  <div class="pane" id="pO" style="display:none"><div class="title">screenshot (under) + graph (on top)</div>
+    <img id="oB" alt=""><canvas class="vec" id="vO"></canvas></div>
+</div>
+
+<script>
+// Paths are relative to this HTML file (keep it in the scripts/ folder).
+const SCREENSHOT = "2025-06-11_23-54-13.png";
+const LINES_JS   = "osm_check/lines_undirected_2025-06-11.js";             // made by graph_traffic.py
+const SPOTS = [{"x":1901,"y":2391,"px":397,"type":"red"},{"x":1697,"y":2327,"px":328,"type":"orange"},{"x":417,"y":4770,"px":310,"type":"orange"},{"x":2434,"y":1358,"px":280,"type":"orange"},{"x":3614,"y":1676,"px":228,"type":"orange"},{"x":4725,"y":4662,"px":217,"type":"orange"},{"x":3056,"y":1871,"px":190,"type":"orange"},{"x":4759,"y":5000,"px":188,"type":"orange"},{"x":2677,"y":1441,"px":178,"type":"orange"},{"x":2666,"y":1711,"px":175,"type":"orange"},{"x":3300,"y":2699,"px":164,"type":"orange"},{"x":2583,"y":3146,"px":159,"type":"orange"},{"x":1339,"y":4183,"px":158,"type":"orange"},{"x":1058,"y":4568,"px":157,"type":"orange"},{"x":2081,"y":4126,"px":151,"type":"orange"},{"x":5074,"y":1826,"px":145,"type":"orange"},{"x":2948,"y":3409,"px":144,"type":"red"},{"x":2539,"y":6258,"px":142,"type":"red"},{"x":2912,"y":2579,"px":140,"type":"orange"},{"x":3909,"y":1974,"px":137,"type":"red"},{"x":1920,"y":4244,"px":135,"type":"orange"},{"x":4398,"y":5130,"px":123,"type":"orange"},{"x":5585,"y":1556,"px":117,"type":"orange"},{"x":5062,"y":2101,"px":116,"type":"orange"},{"x":2627,"y":4516,"px":116,"type":"orange"},{"x":861,"y":4368,"px":109,"type":"red"},{"x":6116,"y":3927,"px":108,"type":"orange"},{"x":3253,"y":1094,"px":105,"type":"orange"},{"x":4153,"y":2589,"px":105,"type":"red"},{"x":4454,"y":2834,"px":103,"type":"orange"},{"x":2801,"y":641,"px":101,"type":"orange"},{"x":5656,"y":4263,"px":99,"type":"orange"},{"x":2588,"y":2698,"px":95,"type":"orange"},{"x":2198,"y":3905,"px":95,"type":"red"},{"x":1000,"y":4271,"px":93,"type":"orange"},{"x":3705,"y":2207,"px":91,"type":"red"},{"x":2779,"y":3633,"px":91,"type":"orange"},{"x":2141,"y":3363,"px":90,"type":"orange"},{"x":4359,"y":4104,"px":89,"type":"orange"},{"x":3694,"y":767,"px":87,"type":"orange"},{"x":3777,"y":4816,"px":85,"type":"orange"},{"x":3911,"y":5668,"px":84,"type":"orange"},{"x":4809,"y":3477,"px":81,"type":"orange"},{"x":3671,"y":1168,"px":79,"type":"orange"},{"x":2997,"y":2632,"px":79,"type":"orange"},{"x":2931,"y":1682,"px":76,"type":"orange"},{"x":5466,"y":3485,"px":76,"type":"orange"},{"x":4419,"y":2237,"px":75,"type":"orange"},{"x":2593,"y":2261,"px":75,"type":"orange"},{"x":51,"y":5175,"px":70,"type":"orange"},{"x":3820,"y":2340,"px":69,"type":"orange"},{"x":2287,"y":3854,"px":62,"type":"red"},{"x":2159,"y":1994,"px":60,"type":"red"},{"x":3598,"y":4186,"px":56,"type":"red"},{"x":2708,"y":4575,"px":55,"type":"orange"},{"x":4081,"y":2786,"px":53,"type":"orange"},{"x":4137,"y":4193,"px":53,"type":"orange"},{"x":3714,"y":3218,"px":50,"type":"orange"},{"x":2984,"y":1160,"px":46,"type":"orange"},{"x":4139,"y":3224,"px":46,"type":"orange"},{"x":2676,"y":2419,"px":45,"type":"orange"},{"x":2505,"y":190,"px":43,"type":"orange"},{"x":2577,"y":461,"px":43,"type":"orange"},{"x":3901,"y":3229,"px":43,"type":"orange"},{"x":1601,"y":4891,"px":42,"type":"orange"},{"x":2499,"y":1260,"px":41,"type":"orange"}];                        // traffic spots in the screenshot (pixels), biggest first
+
+// view: screen = image * s + (tx, ty)  - the same for both panes, so they stay in sync
+let s = 0.1, tx = 0, ty = 0, W = 0, H = 0, mode = "side", vec = null, queued = false;
+const $ = id => document.getElementById(id);
+const imgs = [$("iL"), $("oB")];
+
+function pane() { return mode === "side" ? $("pL") : $("pO"); }
+function apply() {
+  const t = `translate(${tx}px,${ty}px) scale(${s})`;
+  imgs.forEach(im => im.style.transform = t);
+  ["pL","pO"].forEach(id => $(id).classList.toggle("pix", s >= 2));
+  $("zoom").textContent = `zoom ${(s*100).toFixed(s < 1 ? 1 : 0)}%`;
+  requestDraw();
+}
+function fit() {
+  if (!W) return;
+  const p = pane().getBoundingClientRect();
+  s = Math.min(p.width / W, p.height / H); tx = (p.width - W * s) / 2; ty = (p.height - H * s) / 2; apply();
+}
+function zoomAt(mx, my, f) {
+  const ns = Math.min(40, Math.max(0.02, s * f)); f = ns / s;
+  tx = mx - (mx - tx) * f; ty = my - (my - ty) * f; s = ns; apply();
+}
+function centerOn(x, y, z) {
+  const p = pane().getBoundingClientRect();
+  s = z; tx = p.width / 2 - x * s; ty = p.height / 2 - y * s; apply(); showCross(x, y);
+}
+
+// ---------------------------------------------------------------- graph drawn as vectors (sharp at any zoom)
+const LEVELS = ["moderate", "heavy", "severe"];
+function addLine(p, a, k) { p.moveTo(a[0] * k, a[1] * k); for (let i = 2; i < a.length; i += 2) p.lineTo(a[i] * k, a[i + 1] * k); }
+function build(g) {
+  const k = 1 / g.scale;
+  // one set of paths per road name, so the road filter can choose which roads to draw
+  const roads = g.names.map(name => ({ name, green: new Path2D(), traffic: Object.fromEntries(LEVELS.map(l => [l, new Path2D()])) }));
+  g.green.forEach((a, i) => addLine(roads[g.green_name[i]].green, a, k));
+  for (const l of LEVELS) (g.traffic[l] || []).forEach((a, i) => addLine(roads[g.traffic_name[l][i]].traffic[l], a, k));
+  // all roads together (used when no filter is set: 4 strokes instead of one per road)
+  const all = { green: new Path2D(), traffic: Object.fromEntries(LEVELS.map(l => [l, new Path2D()])) };
+  for (const r of roads) { all.green.addPath(r.green); for (const l of LEVELS) all.traffic[l].addPath(r.traffic[l]); }
+  return { roads, all, colors: g.colors, w: g.w, h: g.h };
+}
+// road filter: a road is drawn if its name contains ANY chip (or the text being typed); no chips = all roads
+// [chip label, ...texts searched in the OSM names] - many roads are named in Urdu only in OSM
+const MAIN_ROADS = [
+  ["Ferozepur Road", "ferozepur road", "ferozpur road", "فیروزپور روڈ"],
+  ["Canal Road", "canal bank road", "canal road", "نہر سڑک"],
+  ["Multan Road", "multan road"],
+  ["Jail Road", "jail road", "جیل روڈ"],
+  ["Mall Road", "مال روڈ", "upper mall", "lower mall"],
+  ["Maulana Shaukat Ali Road", "maulana shaukat ali road"],
+  ["G.T. Road", "g.t. road"],
+  ["Walton Road", "walton road", "والٹن روڈ"],
+  ["Ghazi Road", "ghazi road"]];
+let chips = [];                      // [{label: shown on the chip, qs: lower-case texts, any of them matches}]
+function roadTerms() {
+  const typed = $("road").value.split(",").map(t => t.trim().toLowerCase()).filter(Boolean);
+  return chips.flatMap(c => c.qs).concat(typed);
+}
+function roadMatches(name, terms) { const n = name.toLowerCase(); return terms.some(t => n.includes(t)); }
+function roadsShown() {
+  const terms = roadTerms();
+  return terms.length ? vec.roads.filter(r => roadMatches(r.name, terms)) : [vec.all];
+}
+function addChips(list) {           // list of [label, ...texts]; a single entry [text] searches for that text
+  for (const [label, ...qs] of list) {
+    const t = label.trim();
+    if (t && !chips.some(c => c.label.toLowerCase() === t.toLowerCase()))
+      chips.push({ label: t, qs: (qs.length ? qs : [t]).map(q => q.toLowerCase()) });
+  }
+  updateRoadFilter();
+}
+function updateRoadFilter() {
+  $("chips").replaceChildren(...chips.map((c, i) => {
+    const el = document.createElement("span"); el.className = "chip"; el.textContent = c.label;
+    el.title = "roads whose name contains: " + c.qs.join(" | ");
+    const x = document.createElement("b"); x.textContent = "\u00d7"; x.title = "remove";
+    x.onclick = () => { chips.splice(i, 1); updateRoadFilter(); };
+    el.appendChild(x); return el;
+  }));
+  const terms = roadTerms(), named = vec.roads.filter(r => r.name);
+  $("roadCount").textContent = terms.length
+    ? `${named.filter(r => roadMatches(r.name, terms)).length} of ${named.length} roads` : `${named.length} roads`;
+  $("main").style.setProperty("--barh", $("bar").offsetHeight + "px");   // chips can add a row to the bar
+  requestDraw();
+}
+function initRoadFilter() {
+  const dl = $("roadList"), box = $("road"), known = new Set(vec.roads.map(r => r.name));
+  for (const r of vec.roads) if (r.name) { const o = document.createElement("option"); o.value = r.name; dl.appendChild(o); }
+  const commit = () => { const v = box.value; box.value = ""; addChips(v.split(",").map(t => [t])); };
+  box.oninput = e => {               // picking a suggestion from the list adds it right away
+    if ((!e.inputType || e.inputType === "insertReplacementText") && known.has(box.value)) commit();
+    else updateRoadFilter();
+  };
+  box.onkeydown = e => {
+    if (e.key === "Enter") commit();
+    else if (e.key === "Backspace" && !box.value && chips.length) { chips.pop(); updateRoadFilter(); }
+  };
+  $("roadMain").onclick = () => addChips(MAIN_ROADS);
+  $("roadClear").onclick = () => { chips = []; box.value = ""; updateRoadFilter(); };
+  updateRoadFilter();
+}
+function draw(cv, withBg) {
+  const r = cv.parentElement.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    cv.style.width = r.width + "px"; cv.style.height = r.height + "px";
+  }
+  const c = cv.getContext("2d");
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  if (!vec) return;
+  c.setTransform(dpr * s, 0, 0, dpr * s, dpr * tx, dpr * ty);
+  if (withBg) { c.fillStyle = "#686269"; c.fillRect(0, 0, vec.w, vec.h); }
+  c.lineCap = c.lineJoin = "round";
+  const shown = roadsShown();
+  c.strokeStyle = vec.colors.free; c.lineWidth = +$("wG").value / s;
+  for (const r of shown) c.stroke(r.green);
+  c.lineWidth = +$("wT").value / s;
+  for (const l of LEVELS) { c.strokeStyle = vec.colors[l]; for (const r of shown) c.stroke(r.traffic[l]); }
+}
+function requestDraw() {
+  if (queued) return; queued = true;
+  requestAnimationFrame(() => { queued = false; if (mode === "side") draw($("vR"), true); else draw($("vO"), false); });
+}
+
+// ---------------------------------------------------------------- crosshair: same point on both panes
+function showCross(x, y) {
+  ["cL","cR"].forEach(id => {
+    const c = $(id);
+    if (mode !== "side" || x == null) { c.style.display = "none"; return; }
+    c.style.display = "block"; c.style.left = (x * s + tx) + "px"; c.style.top = (y * s + ty) + "px";
+  });
+  $("pos").textContent = x == null ? "" : `x ${Math.round(x)}  y ${Math.round(y)}`;
+}
+
+// ---------------------------------------------------------------- mouse / keys
+let dragging = null, last = null;
+["pL","pR","pO"].forEach(id => {
+  const el = $(id);
+  el.addEventListener("wheel", e => {
+    e.preventDefault(); const r = el.getBoundingClientRect();
+    zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+    if (last) showCross(...last);
+  }, { passive: false });
+  el.addEventListener("pointerdown", e => { dragging = { x: e.clientX, y: e.clientY, tx, ty }; el.setPointerCapture(e.pointerId); el.classList.add("drag"); });
+  el.addEventListener("pointermove", e => {
+    const r = el.getBoundingClientRect();
+    if (dragging) { tx = dragging.tx + e.clientX - dragging.x; ty = dragging.ty + e.clientY - dragging.y; apply(); }
+    last = [(e.clientX - r.left - tx) / s, (e.clientY - r.top - ty) / s]; showCross(...last);
+  });
+  const end = () => { dragging = null; el.classList.remove("drag"); };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  el.addEventListener("pointerleave", () => { if (!dragging) { last = null; showCross(null); } });
+  el.addEventListener("dblclick", fit);
+});
+function setMode(m) {
+  const old = pane().getBoundingClientRect();
+  const cx = (old.width / 2 - tx) / s, cy = (old.height / 2 - ty) / s;
+  mode = m;
+  $("mSide").classList.toggle("on", m === "side"); $("mOver").classList.toggle("on", m === "over");
+  $("pL").style.display = $("pR").style.display = m === "side" ? "" : "none";
+  $("pO").style.display = m === "over" ? "" : "none";
+  $("opWrap").style.display = m === "over" ? "" : "none";
+  requestAnimationFrame(() => centerOn(cx, cy, s));
+}
+$("mSide").onclick = () => setMode("side");
+$("mOver").onclick = () => setMode("over");
+$("op").oninput = e => $("vO").style.opacity = e.target.value / 100;
+$("fit").onclick = fit;
+$("z1").onclick = () => { const p = pane().getBoundingClientRect(); zoomAt(p.width / 2, p.height / 2, 1 / s); };
+$("wG").oninput = $("wT").oninput = requestDraw;
+const sel = $("spot");
+sel.innerHTML = `<option value="">traffic spots (${SPOTS.length})</option>` +
+  SPOTS.map((p, i) => `<option value="${i}">${i + 1}. ${p.type} (${p.x}, ${p.y})</option>`).join("");
+function goSpot(i) { i = (i + SPOTS.length) % SPOTS.length; sel.value = i; centerOn(SPOTS[i].x, SPOTS[i].y, 4); }
+sel.onchange = () => sel.value !== "" && goSpot(+sel.value);
+$("next").onclick = () => goSpot(sel.value === "" ? 0 : +sel.value + 1);
+$("prev").onclick = () => goSpot(sel.value === "" ? 0 : +sel.value - 1);
+addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  const p = pane().getBoundingClientRect();
+  if (e.key === "+" || e.key === "=") zoomAt(p.width / 2, p.height / 2, 1.4);
+  else if (e.key === "-") zoomAt(p.width / 2, p.height / 2, 1 / 1.4);
+  else if (e.key === "0") fit();
+  else if (e.key === "ArrowRight") $("next").click();
+  else if (e.key === "ArrowLeft") $("prev").click();
+});
+addEventListener("resize", () => { $("main").style.setProperty("--barh", $("bar").offsetHeight + "px"); requestDraw(); });
+
+// ---------------------------------------------------------------- load
+$("main").style.setProperty("--barh", $("bar").offsetHeight + "px");
+function fail(paneId, msg) { const d = document.createElement("div"); d.className = "err"; d.textContent = msg; $(paneId).appendChild(d); }
+imgs.forEach(im => {
+  im.onload = () => { if (!W) { W = im.naturalWidth; H = im.naturalHeight; fit(); } };
+  im.onerror = () => fail("pL", `Could not open ${SCREENSHOT}. Keep this HTML file in the scripts/ folder.`);
+  im.src = SCREENSHOT;
+});
+const sc = document.createElement("script");           // <script src> also works when opened as a local file
+sc.src = LINES_JS;
+sc.onload = () => { vec = build(window.GRAPH_LINES); delete window.GRAPH_LINES; if (!W) { W = vec.w; H = vec.h; fit(); } initRoadFilter(); requestDraw(); };
+sc.onerror = () => fail("pR", `Could not open ${LINES_JS}. Run graph_traffic.py first.`);
+document.head.appendChild(sc);
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# ---- data: never in git (see README "Data") ----
+phase1/output*/
+*.parquet
+*.npy
+*.npz
+*.gpkg
+*.graphml
+*.graphml.gz
+!prototype/osm_check/graph_directed_2025-06-11_main.graphml.gz
+!prototype/osm_check/graph_undirected_2025-06-11_main.graphml.gz
+prototype/osm_check/lines_*.js
+prototype/*.png
+sample_dataset/**/*.png
+*.zip
+
+# ---- model checkpoints / caches ----
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+fm_cache/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# ---- local only ----
+_local/
+desktop.ini
+.DS_Store
+Thumbs.db
+.env
+.env.*
+kaggle.json
+credentials*.json
+*.bak
+
+# ---- LaTeX build files ----
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

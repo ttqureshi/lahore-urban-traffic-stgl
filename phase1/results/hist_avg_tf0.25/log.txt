@@ -1,0 +1,6 @@
+21:54:11 train_frac=0.25: train steps (0, 1644) (chronological prefix)
+21:54:12 data T=9429 N=4577 F=12 split={'train': (0, 1644), 'val': (6576, 7552), 'test': (7552, 9429)} time-of-day from times.npy; device=cpu
+21:54:13 hist_avg table built from train; time bins from times.npy
+21:54:13 predicting val (961) and test (1847) anchors
+21:54:16 val-tuned cuts [0.2142333984375, 0.2142333984375, 0.2142333984375]
+21:54:54 done in 0.7 min -> /kaggle/working/results/hist_avg_tf0.25

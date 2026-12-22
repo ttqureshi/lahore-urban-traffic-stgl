@@ -1,0 +1,186 @@
+00:06:26 data N=4577 | cached anchors train=3204 (frac 1.0) val=961 test=1847 | FM amazon/chronos-bolt-small L=96 rep_dim=128 | device cuda amp True
+00:06:27 adapter=gat graph=map relations=['down', 'up'] trainable params=228,815 (Chronos frozen, not counted) in_now=48
+00:06:27 train positive rate 0.0160 -> focal class weights pos 7.85 neg 1.00
+00:06:28   ep0 it0/401 loss 0.6806 mae 0.0112 focal 0.6654 (1s)
+00:06:36   ep0 it100/401 loss 0.1926 mae 0.0149 focal 0.1718 (9s)
+00:06:44   ep0 it200/401 loss 0.2181 mae 0.0177 focal 0.1934 (17s)
+00:06:51   ep0 it300/401 loss 0.1625 mae 0.0132 focal 0.1439 (25s)
+00:06:59   ep0 it400/401 loss 0.1700 mae 0.0153 focal 0.1484 (32s)
+00:07:05 epoch 0: train 0.1877 (mae 0.0145) val 0.15528 best 0.15528 bad 0 | 38s, total 0.6 min
+00:07:05   ep1 it0/401 loss 0.1628 mae 0.0136 focal 0.1443 (0s)
+00:07:13   ep1 it100/401 loss 0.2078 mae 0.0186 focal 0.1819 (8s)
+00:07:21   ep1 it200/401 loss 0.1497 mae 0.0155 focal 0.1290 (16s)
+00:07:29   ep1 it300/401 loss 0.1352 mae 0.0120 focal 0.1183 (24s)
+00:07:37   ep1 it400/401 loss 0.0972 mae 0.0103 focal 0.0832 (32s)
+00:07:41 epoch 1: train 0.1459 (mae 0.0143) val 0.15233 best 0.15233 bad 0 | 36s, total 1.2 min
+00:07:42   ep2 it0/401 loss 0.1919 mae 0.0163 focal 0.1687 (0s)
+00:07:49   ep2 it100/401 loss 0.1173 mae 0.0114 focal 0.1012 (8s)
+00:07:57   ep2 it200/401 loss 0.1473 mae 0.0160 focal 0.1257 (15s)
+00:08:04   ep2 it300/401 loss 0.1396 mae 0.0135 focal 0.1212 (23s)
+00:08:12   ep2 it400/401 loss 0.0902 mae 0.0102 focal 0.0764 (31s)
+00:08:17 epoch 2: train 0.1408 (mae 0.0136) val 0.14880 best 0.14880 bad 0 | 35s, total 1.8 min
+00:08:17   ep3 it0/401 loss 0.1768 mae 0.0184 focal 0.1519 (0s)
+00:08:25   ep3 it100/401 loss 0.1028 mae 0.0111 focal 0.0878 (8s)
+00:08:32   ep3 it200/401 loss 0.1226 mae 0.0108 focal 0.1080 (16s)
+00:08:40   ep3 it300/401 loss 0.1271 mae 0.0119 focal 0.1107 (23s)
+00:08:48   ep3 it400/401 loss 0.1540 mae 0.0150 focal 0.1326 (31s)
+00:08:53 epoch 3: train 0.1382 (mae 0.0133) val 0.14245 best 0.14245 bad 0 | 36s, total 2.4 min
+00:08:53   ep4 it0/401 loss 0.0930 mae 0.0090 focal 0.0808 (0s)
+00:09:00   ep4 it100/401 loss 0.1819 mae 0.0142 focal 0.1626 (8s)
+00:09:08   ep4 it200/401 loss 0.0891 mae 0.0099 focal 0.0758 (15s)
+00:09:16   ep4 it300/401 loss 0.1736 mae 0.0152 focal 0.1526 (23s)
+00:09:23   ep4 it400/401 loss 0.0452 mae 0.0088 focal 0.0331 (31s)
+00:09:28 epoch 4: train 0.1355 (mae 0.0132) val 0.13926 best 0.13926 bad 0 | 36s, total 3.0 min
+00:09:29   ep5 it0/401 loss 0.1360 mae 0.0125 focal 0.1190 (0s)
+00:09:36   ep5 it100/401 loss 0.1553 mae 0.0154 focal 0.1345 (8s)
+00:09:44   ep5 it200/401 loss 0.1852 mae 0.0160 focal 0.1630 (16s)
+00:09:52   ep5 it300/401 loss 0.1485 mae 0.0137 focal 0.1298 (24s)
+00:10:00   ep5 it400/401 loss 0.1599 mae 0.0160 focal 0.1377 (31s)
+00:10:04 epoch 5: train 0.1339 (mae 0.0129) val 0.13655 best 0.13655 bad 0 | 36s, total 3.6 min
+00:10:05   ep6 it0/401 loss 0.0917 mae 0.0101 focal 0.0779 (0s)
+00:10:12   ep6 it100/401 loss 0.1231 mae 0.0122 focal 0.1064 (8s)
+00:10:20   ep6 it200/401 loss 0.2007 mae 0.0159 focal 0.1786 (16s)
+00:10:28   ep6 it300/401 loss 0.1317 mae 0.0127 focal 0.1143 (23s)
+00:10:36   ep6 it400/401 loss 0.1248 mae 0.0123 focal 0.1079 (31s)
+00:10:40 epoch 6: train 0.1322 (mae 0.0127) val 0.13617 best 0.13617 bad 0 | 36s, total 4.2 min
+00:10:41   ep7 it0/401 loss 0.1512 mae 0.0135 focal 0.1328 (0s)
+00:10:48   ep7 it100/401 loss 0.1283 mae 0.0134 focal 0.1099 (8s)
+00:10:56   ep7 it200/401 loss 0.1164 mae 0.0114 focal 0.1008 (15s)
+00:11:04   ep7 it300/401 loss 0.2006 mae 0.0191 focal 0.1743 (23s)
+00:11:11   ep7 it400/401 loss 0.1303 mae 0.0128 focal 0.1127 (31s)
+00:11:16 epoch 7: train 0.1303 (mae 0.0126) val 0.13511 best 0.13511 bad 0 | 36s, total 4.8 min
+00:11:16   ep8 it0/401 loss 0.1658 mae 0.0151 focal 0.1448 (0s)
+00:11:24   ep8 it100/401 loss 0.1330 mae 0.0136 focal 0.1141 (8s)
+00:11:32   ep8 it200/401 loss 0.1519 mae 0.0124 focal 0.1347 (16s)
+00:11:39   ep8 it300/401 loss 0.1246 mae 0.0113 focal 0.1090 (23s)
+00:11:47   ep8 it400/401 loss 0.1059 mae 0.0120 focal 0.0897 (31s)
+00:11:52 epoch 8: train 0.1290 (mae 0.0126) val 0.13307 best 0.13307 bad 0 | 36s, total 5.4 min
+00:11:52   ep9 it0/401 loss 0.1268 mae 0.0129 focal 0.1092 (0s)
+00:12:00   ep9 it100/401 loss 0.1863 mae 0.0162 focal 0.1643 (8s)
+00:12:07   ep9 it200/401 loss 0.0808 mae 0.0091 focal 0.0687 (16s)
+00:12:15   ep9 it300/401 loss 0.1802 mae 0.0172 focal 0.1562 (23s)
+00:12:23   ep9 it400/401 loss 0.1555 mae 0.0150 focal 0.1353 (31s)
+00:12:27 epoch 9: train 0.1280 (mae 0.0126) val 0.13278 best 0.13278 bad 0 | 36s, total 6.0 min
+00:12:28   ep10 it0/401 loss 0.1881 mae 0.0178 focal 0.1630 (0s)
+00:12:35   ep10 it100/401 loss 0.1089 mae 0.0106 focal 0.0943 (8s)
+00:12:43   ep10 it200/401 loss 0.1037 mae 0.0112 focal 0.0889 (16s)
+00:12:51   ep10 it300/401 loss 0.0756 mae 0.0079 focal 0.0651 (23s)
+00:12:58   ep10 it400/401 loss 0.0844 mae 0.0089 focal 0.0726 (31s)
+00:13:03 epoch 10: train 0.1266 (mae 0.0124) val 0.13115 best 0.13115 bad 0 | 36s, total 6.6 min
+00:13:04   ep11 it0/401 loss 0.1138 mae 0.0113 focal 0.0988 (0s)
+00:13:11   ep11 it100/401 loss 0.1458 mae 0.0142 focal 0.1263 (8s)
+00:13:19   ep11 it200/401 loss 0.1566 mae 0.0153 focal 0.1359 (16s)
+00:13:27   ep11 it300/401 loss 0.1650 mae 0.0157 focal 0.1432 (23s)
+00:13:34   ep11 it400/401 loss 0.1811 mae 0.0165 focal 0.1585 (31s)
+00:13:39 epoch 11: train 0.1263 (mae 0.0124) val 0.12967 best 0.12967 bad 0 | 36s, total 7.2 min
+00:13:39   ep12 it0/401 loss 0.1357 mae 0.0127 focal 0.1182 (0s)
+00:13:47   ep12 it100/401 loss 0.1139 mae 0.0120 focal 0.0979 (8s)
+00:13:55   ep12 it200/401 loss 0.1297 mae 0.0126 focal 0.1126 (16s)
+00:14:02   ep12 it300/401 loss 0.0787 mae 0.0096 focal 0.0658 (23s)
+00:14:10   ep12 it400/401 loss 0.1984 mae 0.0171 focal 0.1750 (31s)
+00:14:15 epoch 12: train 0.1252 (mae 0.0123) val 0.12923 best 0.12923 bad 0 | 36s, total 7.8 min
+00:14:15   ep13 it0/401 loss 0.1425 mae 0.0143 focal 0.1234 (0s)
+00:14:23   ep13 it100/401 loss 0.1481 mae 0.0145 focal 0.1287 (8s)
+00:14:30   ep13 it200/401 loss 0.1159 mae 0.0128 focal 0.0982 (16s)
+00:14:38   ep13 it300/401 loss 0.0998 mae 0.0117 focal 0.0842 (23s)
+00:14:46   ep13 it400/401 loss 0.0749 mae 0.0082 focal 0.0642 (31s)
+00:14:50 epoch 13: train 0.1243 (mae 0.0123) val 0.12824 best 0.12824 bad 0 | 36s, total 8.4 min
+00:14:51   ep14 it0/401 loss 0.1781 mae 0.0156 focal 0.1564 (0s)
+00:14:58   ep14 it100/401 loss 0.1547 mae 0.0132 focal 0.1366 (8s)
+00:15:06   ep14 it200/401 loss 0.1044 mae 0.0110 focal 0.0896 (16s)
+00:15:14   ep14 it300/401 loss 0.1065 mae 0.0105 focal 0.0922 (23s)
+00:15:21   ep14 it400/401 loss 0.1418 mae 0.0143 focal 0.1225 (31s)
+00:15:26 epoch 14: train 0.1240 (mae 0.0123) val 0.12848 best 0.12824 bad 1 | 36s, total 9.0 min
+00:15:27   ep15 it0/401 loss 0.1369 mae 0.0130 focal 0.1190 (0s)
+00:15:34   ep15 it100/401 loss 0.1215 mae 0.0124 focal 0.1049 (8s)
+00:15:42   ep15 it200/401 loss 0.1222 mae 0.0128 focal 0.1046 (16s)
+00:15:50   ep15 it300/401 loss 0.1547 mae 0.0152 focal 0.1337 (23s)
+00:15:57   ep15 it400/401 loss 0.1776 mae 0.0165 focal 0.1551 (31s)
+00:16:02 epoch 15: train 0.1234 (mae 0.0122) val 0.12960 best 0.12824 bad 2 | 36s, total 9.6 min
+00:16:02   ep16 it0/401 loss 0.1144 mae 0.0119 focal 0.0981 (0s)
+00:16:10   ep16 it100/401 loss 0.0884 mae 0.0103 focal 0.0748 (8s)
+00:16:18   ep16 it200/401 loss 0.1166 mae 0.0120 focal 0.1004 (16s)
+00:16:26   ep16 it300/401 loss 0.2183 mae 0.0179 focal 0.1944 (23s)
+00:16:33   ep16 it400/401 loss 0.0410 mae 0.0051 focal 0.0343 (31s)
+00:16:38 epoch 16: train 0.1224 (mae 0.0121) val 0.12691 best 0.12691 bad 0 | 36s, total 10.2 min
+00:16:38   ep17 it0/401 loss 0.1132 mae 0.0113 focal 0.0979 (0s)
+00:16:46   ep17 it100/401 loss 0.1572 mae 0.0148 focal 0.1369 (8s)
+00:16:54   ep17 it200/401 loss 0.1222 mae 0.0112 focal 0.1069 (16s)
+00:17:02   ep17 it300/401 loss 0.1562 mae 0.0124 focal 0.1390 (23s)
+00:17:09   ep17 it400/401 loss 0.1495 mae 0.0132 focal 0.1312 (31s)
+00:17:14 epoch 17: train 0.1220 (mae 0.0121) val 0.12770 best 0.12691 bad 1 | 36s, total 10.8 min
+00:17:15   ep18 it0/401 loss 0.0747 mae 0.0092 focal 0.0625 (0s)
+00:17:22   ep18 it100/401 loss 0.0801 mae 0.0091 focal 0.0681 (8s)
+00:17:30   ep18 it200/401 loss 0.1284 mae 0.0130 focal 0.1106 (16s)
+00:17:38   ep18 it300/401 loss 0.1421 mae 0.0154 focal 0.1210 (23s)
+00:17:45   ep18 it400/401 loss 0.0743 mae 0.0084 focal 0.0631 (31s)
+00:17:50 epoch 18: train 0.1212 (mae 0.0120) val 0.12779 best 0.12691 bad 2 | 36s, total 11.4 min
+00:17:50   ep19 it0/401 loss 0.1445 mae 0.0126 focal 0.1273 (0s)
+00:17:58   ep19 it100/401 loss 0.1419 mae 0.0140 focal 0.1227 (8s)
+00:18:06   ep19 it200/401 loss 0.0974 mae 0.0089 focal 0.0855 (16s)
+00:18:14   ep19 it300/401 loss 0.1036 mae 0.0103 focal 0.0895 (23s)
+00:18:21   ep19 it400/401 loss 0.1265 mae 0.0136 focal 0.1082 (31s)
+00:18:26 epoch 19: train 0.1209 (mae 0.0120) val 0.12605 best 0.12605 bad 0 | 36s, total 12.0 min
+00:18:27   ep20 it0/401 loss 0.1173 mae 0.0116 focal 0.1014 (0s)
+00:18:34   ep20 it100/401 loss 0.1224 mae 0.0115 focal 0.1068 (8s)
+00:18:42   ep20 it200/401 loss 0.1472 mae 0.0141 focal 0.1277 (16s)
+00:18:50   ep20 it300/401 loss 0.1468 mae 0.0127 focal 0.1293 (23s)
+00:18:57   ep20 it400/401 loss 0.1185 mae 0.0130 focal 0.1012 (31s)
+00:19:02 epoch 20: train 0.1204 (mae 0.0120) val 0.12619 best 0.12605 bad 1 | 35s, total 12.6 min
+00:19:02   ep21 it0/401 loss 0.0992 mae 0.0090 focal 0.0871 (0s)
+00:19:10   ep21 it100/401 loss 0.1413 mae 0.0149 focal 0.1210 (8s)
+00:19:17   ep21 it200/401 loss 0.1064 mae 0.0091 focal 0.0940 (16s)
+00:19:25   ep21 it300/401 loss 0.1484 mae 0.0150 focal 0.1279 (23s)
+00:19:33   ep21 it400/401 loss 0.1213 mae 0.0125 focal 0.1044 (31s)
+00:19:37 epoch 21: train 0.1202 (mae 0.0119) val 0.12533 best 0.12533 bad 0 | 35s, total 13.2 min
+00:19:38   ep22 it0/401 loss 0.1718 mae 0.0174 focal 0.1480 (0s)
+00:19:45   ep22 it100/401 loss 0.1501 mae 0.0152 focal 0.1294 (8s)
+00:19:53   ep22 it200/401 loss 0.1984 mae 0.0155 focal 0.1777 (16s)
+00:20:01   ep22 it300/401 loss 0.1466 mae 0.0143 focal 0.1272 (23s)
+00:20:08   ep22 it400/401 loss 0.1673 mae 0.0162 focal 0.1447 (31s)
+00:20:13 epoch 22: train 0.1197 (mae 0.0119) val 0.12538 best 0.12533 bad 1 | 36s, total 13.8 min
+00:20:13   ep23 it0/401 loss 0.1296 mae 0.0137 focal 0.1111 (0s)
+00:20:21   ep23 it100/401 loss 0.1186 mae 0.0118 focal 0.1028 (8s)
+00:20:29   ep23 it200/401 loss 0.1971 mae 0.0184 focal 0.1720 (16s)
+00:20:36   ep23 it300/401 loss 0.1310 mae 0.0115 focal 0.1153 (23s)
+00:20:44   ep23 it400/401 loss 0.1785 mae 0.0172 focal 0.1546 (31s)
+00:20:49 epoch 23: train 0.1196 (mae 0.0118) val 0.12584 best 0.12533 bad 2 | 36s, total 14.3 min
+00:20:49   ep24 it0/401 loss 0.1114 mae 0.0114 focal 0.0960 (0s)
+00:20:57   ep24 it100/401 loss 0.0898 mae 0.0098 focal 0.0768 (8s)
+00:21:04   ep24 it200/401 loss 0.0930 mae 0.0106 focal 0.0789 (16s)
+00:21:12   ep24 it300/401 loss 0.1024 mae 0.0105 focal 0.0883 (24s)
+00:21:20   ep24 it400/401 loss 0.0339 mae 0.0043 focal 0.0285 (31s)
+00:21:25 epoch 24: train 0.1191 (mae 0.0118) val 0.12517 best 0.12517 bad 0 | 36s, total 15.0 min
+00:21:25   ep25 it0/401 loss 0.0972 mae 0.0098 focal 0.0839 (0s)
+00:21:33   ep25 it100/401 loss 0.1327 mae 0.0128 focal 0.1151 (8s)
+00:21:41   ep25 it200/401 loss 0.1018 mae 0.0104 focal 0.0877 (16s)
+00:21:49   ep25 it300/401 loss 0.1091 mae 0.0115 focal 0.0935 (23s)
+00:21:56   ep25 it400/401 loss 0.1450 mae 0.0135 focal 0.1268 (31s)
+00:22:01 epoch 25: train 0.1190 (mae 0.0118) val 0.12466 best 0.12466 bad 0 | 36s, total 15.6 min
+00:22:01   ep26 it0/401 loss 0.2057 mae 0.0206 focal 0.1768 (0s)
+00:22:09   ep26 it100/401 loss 0.1427 mae 0.0131 focal 0.1251 (8s)
+00:22:17   ep26 it200/401 loss 0.1406 mae 0.0132 focal 0.1225 (16s)
+00:22:25   ep26 it300/401 loss 0.1404 mae 0.0139 focal 0.1214 (23s)
+00:22:32   ep26 it400/401 loss 0.0977 mae 0.0100 focal 0.0842 (31s)
+00:22:37 epoch 26: train 0.1185 (mae 0.0118) val 0.12520 best 0.12466 bad 1 | 36s, total 16.2 min
+00:22:37   ep27 it0/401 loss 0.0657 mae 0.0075 focal 0.0557 (0s)
+00:22:45   ep27 it100/401 loss 0.1111 mae 0.0113 focal 0.0958 (8s)
+00:22:53   ep27 it200/401 loss 0.0707 mae 0.0091 focal 0.0587 (16s)
+00:23:01   ep27 it300/401 loss 0.1096 mae 0.0109 focal 0.0949 (23s)
+00:23:08   ep27 it400/401 loss 0.1498 mae 0.0143 focal 0.1305 (31s)
+00:23:13 epoch 27: train 0.1187 (mae 0.0118) val 0.12509 best 0.12466 bad 2 | 36s, total 16.8 min
+00:23:13   ep28 it0/401 loss 0.1335 mae 0.0141 focal 0.1144 (0s)
+00:23:21   ep28 it100/401 loss 0.1071 mae 0.0101 focal 0.0933 (8s)
+00:23:29   ep28 it200/401 loss 0.1151 mae 0.0123 focal 0.0984 (16s)
+00:23:37   ep28 it300/401 loss 0.1561 mae 0.0176 focal 0.1324 (23s)
+00:23:44   ep28 it400/401 loss 0.1144 mae 0.0122 focal 0.0978 (31s)
+00:23:49 epoch 28: train 0.1185 (mae 0.0118) val 0.12508 best 0.12466 bad 3 | 36s, total 17.4 min
+00:23:49   ep29 it0/401 loss 0.0768 mae 0.0081 focal 0.0660 (0s)
+00:23:57   ep29 it100/401 loss 0.0703 mae 0.0081 focal 0.0593 (8s)
+00:24:05   ep29 it200/401 loss 0.0657 mae 0.0074 focal 0.0559 (16s)
+00:24:12   ep29 it300/401 loss 0.1645 mae 0.0181 focal 0.1400 (23s)
+00:24:20   ep29 it400/401 loss 0.1251 mae 0.0135 focal 0.1065 (31s)
+00:24:25 epoch 29: train 0.1185 (mae 0.0118) val 0.12513 best 0.12466 bad 4 | 36s, total 17.9 min
+00:24:25 training finished: epochs=30 best_val=0.12466
+00:24:41 val-tuned cuts [0.65283203125, 0.6474609375, 0.64013671875]
+00:25:56 done in 19.5 min -> /kaggle/working/results/fm_gat_map_norep_s0

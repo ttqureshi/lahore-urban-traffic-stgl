@@ -1,0 +1,39 @@
+
+===== 2026-12-22 02:38:25 /usr/bin/python3 -m models.train --data_dir /content/model_input --results_dir /content/results --run_name dcrnn_tf0.1_s0 --model dcrnn --train_frac 0.1 --in_memory --num_workers 2 --max_epochs 40 --patience 6 --batch_size 8 --time_budget_min 30
+02:38:27 train_frac=0.1: train steps (0, 658) (chronological prefix)
+02:38:28 data T=9429 N=4577 F=12 split={'train': (0, 658), 'val': (6576, 7552), 'test': (7552, 9429)} time-of-day from times.npy; device=cuda
+02:38:28 model dcrnn params=422,403 in_dim=52 amp=True
+02:38:30 anchors train=613 val=961
+/content/code/models/metrics.py:30: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  return total, {"mae": float(l_mae), "red_mae": float(l_red), "bce": float(l_bce)}
+02:38:31   ep0 it0 loss 0.9486 mae 0.1396 bce 0.7672 (1s)
+02:39:49 epoch 0: train 0.2408 val 0.18852 best 0.18852 bad 0 | 80s, total 1.3 min
+02:39:50   ep1 it0 loss 0.1277 mae 0.0223 bce 0.0957 (1s)
+02:41:08 epoch 1: train 0.1228 val 0.15679 best 0.15679 bad 0 | 79s, total 2.6 min
+02:41:09   ep2 it0 loss 0.0894 mae 0.0139 bce 0.0680 (1s)
+02:42:28 epoch 2: train 0.1064 val 0.15655 best 0.15655 bad 0 | 79s, total 4.0 min
+02:42:28   ep3 it0 loss 0.0756 mae 0.0178 bce 0.0518 (1s)
+02:43:47 epoch 3: train 0.0979 val 0.14641 best 0.14641 bad 0 | 79s, total 5.3 min
+02:43:47   ep4 it0 loss 0.0946 mae 0.0120 bce 0.0735 (1s)
+02:45:06 epoch 4: train 0.0948 val 0.14233 best 0.14233 bad 0 | 79s, total 6.6 min
+02:45:06   ep5 it0 loss 0.0676 mae 0.0112 bce 0.0522 (1s)
+02:46:25 epoch 5: train 0.0910 val 0.14890 best 0.14233 bad 1 | 79s, total 7.9 min
+02:46:25   ep6 it0 loss 0.1083 mae 0.0155 bce 0.0871 (1s)
+02:47:44 epoch 6: train 0.0873 val 0.15742 best 0.14233 bad 2 | 79s, total 9.2 min
+02:47:45   ep7 it0 loss 0.0972 mae 0.0177 bce 0.0737 (1s)
+02:49:03 epoch 7: train 0.0885 val 0.14379 best 0.14233 bad 3 | 79s, total 10.6 min
+02:49:04   ep8 it0 loss 0.0772 mae 0.0122 bce 0.0589 (1s)
+02:50:22 epoch 8: train 0.0833 val 0.15735 best 0.14233 bad 4 | 79s, total 11.9 min
+02:50:23   ep9 it0 loss 0.0902 mae 0.0187 bce 0.0638 (1s)
+02:51:41 epoch 9: train 0.0821 val 0.14406 best 0.14233 bad 5 | 79s, total 13.2 min
+02:51:42   ep10 it0 loss 0.0672 mae 0.0111 bce 0.0514 (1s)
+02:53:00 epoch 10: train 0.0822 val 0.15432 best 0.14233 bad 6 | 79s, total 14.5 min
+02:53:00 training finished: epochs=11 best_val=0.14233
+02:53:00 predicting val (961) and test (1847) anchors
+02:54:41 val-tuned cuts [0.763671875, 0.76513671875, 0.75048828125]
+[dcrnn_tf0.1_s0] thr=0.2 h=1: MAE 0.0127 RMSE 0.0414 F1 0.686 AUROC 0.980 AUPRC 0.742 | emerg F1 0.283 AUPRC 0.217 | persist F1 0.834 | dissip F1 0.508
+[dcrnn_tf0.1_s0] thr=0.2 h=2: MAE 0.0139 RMSE 0.0454 F1 0.660 AUROC 0.972 AUPRC 0.704 | emerg F1 0.267 AUPRC 0.219 | persist F1 0.815 | dissip F1 0.523
+[dcrnn_tf0.1_s0] thr=0.2 h=4: MAE 0.0157 RMSE 0.0511 F1 0.615 AUROC 0.961 AUPRC 0.643 | emerg F1 0.260 AUPRC 0.215 | persist F1 0.783 | dissip F1 0.521
+wrote /content/results/dcrnn_tf0.1_s0/metrics.json
+02:55:42 done in 17.3 min -> /content/results/dcrnn_tf0.1_s0

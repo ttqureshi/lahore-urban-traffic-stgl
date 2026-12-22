@@ -1,0 +1,66 @@
+21:51:22 data T=9429 N=4577 F=12 split={'train': (0, 6576), 'val': (6576, 7552), 'test': (7552, 9429)} time-of-day from times.npy; device=cuda
+21:51:23 model dcrnn params=422,403 in_dim=52 amp=True
+21:51:25 anchors train=6408 val=961
+21:51:28   ep0 it0 loss 0.9342 mae 0.1492 bce 0.7449 (3s)
+21:53:04   ep0 it100 loss 0.1331 mae 0.0163 bce 0.1089 (99s)
+21:54:41   ep0 it200 loss 0.1666 mae 0.0196 bce 0.1395 (196s)
+21:56:19   ep0 it300 loss 0.1219 mae 0.0201 bce 0.0950 (294s)
+21:57:56   ep0 it400 loss 0.0962 mae 0.0154 bce 0.0757 (391s)
+21:59:33   ep0 it500 loss 0.1014 mae 0.0173 bce 0.0783 (488s)
+22:01:10   ep0 it600 loss 0.1601 mae 0.0200 bce 0.1287 (585s)
+22:02:47   ep0 it700 loss 0.0893 mae 0.0142 bce 0.0704 (682s)
+22:04:24   ep0 it800 loss 0.0703 mae 0.0103 bce 0.0528 (779s)
+22:05:19 epoch 0: train 0.1376 val 0.12943 best 0.12943 bad 0 | 834s, total 13.9 min
+22:05:20   ep1 it0 loss 0.1039 mae 0.0161 bce 0.0823 (1s)
+22:06:57   ep1 it100 loss 0.0939 mae 0.0118 bce 0.0768 (98s)
+22:08:34   ep1 it200 loss 0.1289 mae 0.0179 bce 0.1047 (195s)
+22:10:11   ep1 it300 loss 0.1013 mae 0.0151 bce 0.0777 (292s)
+22:11:48   ep1 it400 loss 0.1654 mae 0.0171 bce 0.1386 (389s)
+22:13:25   ep1 it500 loss 0.1123 mae 0.0168 bce 0.0902 (486s)
+22:15:02   ep1 it600 loss 0.1339 mae 0.0158 bce 0.1117 (583s)
+22:16:39   ep1 it700 loss 0.0820 mae 0.0117 bce 0.0633 (680s)
+22:18:16   ep1 it800 loss 0.1400 mae 0.0171 bce 0.1119 (777s)
+22:19:11 epoch 1: train 0.1096 val 0.12350 best 0.12350 bad 0 | 832s, total 27.8 min
+22:19:12   ep2 it0 loss 0.1761 mae 0.0204 bce 0.1463 (1s)
+22:20:49   ep2 it100 loss 0.0685 mae 0.0086 bce 0.0555 (98s)
+22:22:26   ep2 it200 loss 0.0776 mae 0.0161 bce 0.0561 (195s)
+22:24:03   ep2 it300 loss 0.1247 mae 0.0225 bce 0.0948 (292s)
+22:25:40   ep2 it400 loss 0.1080 mae 0.0228 bce 0.0797 (389s)
+22:27:17   ep2 it500 loss 0.0778 mae 0.0145 bce 0.0590 (486s)
+22:28:54   ep2 it600 loss 0.1347 mae 0.0178 bce 0.1105 (583s)
+22:30:31   ep2 it700 loss 0.1049 mae 0.0136 bce 0.0862 (680s)
+22:32:08   ep2 it800 loss 0.0980 mae 0.0138 bce 0.0793 (777s)
+22:33:03 epoch 2: train 0.1073 val 0.12299 best 0.12299 bad 0 | 832s, total 41.6 min
+22:33:04   ep3 it0 loss 0.0881 mae 0.0116 bce 0.0723 (1s)
+22:34:41   ep3 it100 loss 0.1074 mae 0.0142 bce 0.0845 (98s)
+22:36:18   ep3 it200 loss 0.0847 mae 0.0143 bce 0.0650 (195s)
+22:37:55   ep3 it300 loss 0.0736 mae 0.0103 bce 0.0592 (292s)
+22:39:32   ep3 it400 loss 0.1120 mae 0.0143 bce 0.0908 (389s)
+22:41:09   ep3 it500 loss 0.0747 mae 0.0179 bce 0.0528 (486s)
+22:42:46   ep3 it600 loss 0.0871 mae 0.0127 bce 0.0686 (583s)
+22:44:23   ep3 it700 loss 0.1046 mae 0.0152 bce 0.0816 (680s)
+22:46:00   ep3 it800 loss 0.1086 mae 0.0127 bce 0.0874 (777s)
+22:46:54 epoch 3: train 0.1053 val 0.12283 best 0.12283 bad 0 | 832s, total 55.5 min
+22:46:56   ep4 it0 loss 0.1192 mae 0.0179 bce 0.0939 (1s)
+22:48:33   ep4 it100 loss 0.1559 mae 0.0161 bce 0.1308 (98s)
+22:50:10   ep4 it200 loss 0.1210 mae 0.0160 bce 0.0991 (195s)
+22:51:46   ep4 it300 loss 0.0519 mae 0.0134 bce 0.0359 (292s)
+22:53:23   ep4 it400 loss 0.0997 mae 0.0144 bce 0.0783 (389s)
+22:55:00   ep4 it500 loss 0.1478 mae 0.0205 bce 0.1198 (486s)
+22:56:37   ep4 it600 loss 0.1243 mae 0.0144 bce 0.1043 (583s)
+22:58:14   ep4 it700 loss 0.1200 mae 0.0189 bce 0.0951 (680s)
+22:59:51   ep4 it800 loss 0.1028 mae 0.0170 bce 0.0803 (777s)
+23:00:46 epoch 4: train 0.1036 val 0.12010 best 0.12010 bad 0 | 832s, total 69.3 min
+23:00:47   ep5 it0 loss 0.1344 mae 0.0180 bce 0.1074 (1s)
+23:02:24   ep5 it100 loss 0.1488 mae 0.0172 bce 0.1243 (98s)
+23:04:01   ep5 it200 loss 0.1080 mae 0.0130 bce 0.0869 (195s)
+23:05:38   ep5 it300 loss 0.0838 mae 0.0141 bce 0.0647 (292s)
+23:07:15   ep5 it400 loss 0.1126 mae 0.0185 bce 0.0877 (389s)
+23:08:52   ep5 it500 loss 0.1111 mae 0.0138 bce 0.0893 (486s)
+23:10:29   ep5 it600 loss 0.1350 mae 0.0182 bce 0.1105 (583s)
+23:11:26   time budget reached inside epoch
+23:12:21 epoch 5: train 0.1031 val 0.11950 best 0.11950 bad 0 | 695s, total 80.9 min
+23:12:21 training finished: epochs=6 best_val=0.11950
+23:12:21 predicting val (961) and test (1847) anchors
+23:15:03 val-tuned cuts [0.74951171875, 0.75830078125, 0.7587890625]
+23:16:06 done in 84.7 min -> /kaggle/working/results/dcrnn_s0

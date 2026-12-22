@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{$h{=}1$ (16 min)} & \multicolumn{3}{c}{$h{=}2$ (32 min)} & \multicolumn{3}{c}{$h{=}4$ (64 min)} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+Model & MAE & AUPRC & Em.\ F1 & MAE & AUPRC & Em.\ F1 & MAE & AUPRC & Em.\ F1 \\
+\midrule
+Chronos + MLP (no graph) & 0.0112\,$\pm$\,0.0002 & 0.795\,$\pm$\,0.000 & 0.240\,$\pm$\,0.022 & \textbf{0.0121\,$\pm$\,0.0005} & 0.760\,$\pm$\,0.000 & 0.274\,$\pm$\,0.007 & \textbf{0.0132\,$\pm$\,0.0000} & 0.722\,$\pm$\,0.000 & 0.321\,$\pm$\,0.014 \\
+Chronos + GAT, road graph & \textbf{0.0110\,$\pm$\,0.0001} & \textbf{0.798\,$\pm$\,0.000} & \textbf{0.251\,$\pm$\,0.011} & 0.0123\,$\pm$\,0.0002 & \textbf{0.764\,$\pm$\,0.000} & 0.290\,$\pm$\,0.009 & 0.0138\,$\pm$\,0.0002 & \textbf{0.726\,$\pm$\,0.001} & 0.347\,$\pm$\,0.002 \\
+Chronos + GAT, learned graph & 0.0113 & 0.795 & 0.243 & 0.0124 & 0.760 & 0.287 & 0.0140 & 0.722 & 0.340 \\
+Chronos + GAT, road + learned & 0.0113 & 0.797 & 0.248 & 0.0122 & 0.762 & \textbf{0.310} & 0.0137 & 0.723 & \textbf{0.351} \\
+Chronos + GAT, road, no embedding & 0.0112 & 0.793 & 0.242 & 0.0127 & 0.755 & 0.284 & 0.0146 & 0.710 & 0.331 \\
+\bottomrule
+\end{tabular}

@@ -1,8 +1,8 @@
 {
  "model": "hist_avg",
  "adj": "both",
- "data_dir": "output2/model_input",
- "results_dir": "G:\\My Drive\\MS AI\\Semester_3\\DLforTimeSpaceGraph\\project\\project\\phase1\\results",
+ "data_dir": "/kaggle/tmp/model_input",
+ "results_dir": "/kaggle/working/results",
  "run_name": "hist_avg",
  "segments": null,
  "thresh": 0.2,
@@ -15,6 +15,7 @@
  "seed": 0,
  "train_frac": 1.0,
  "no_pos_feats": false,
+ "no_weather": false,
  "batch_size": 8,
  "eval_batch_size": 8,
  "lr": 0.001,

@@ -10,15 +10,21 @@ Writes to results/tables/ (CSV + LaTeX tabular snippets):
   summary_all.csv            one row per run (all horizons, all headline metrics)
   breakdown_all.csv          one row per run x horizon x group (overall, road_*, time_peak/offpeak)
   main.{csv,tex}             overall regression + classification per horizon (full data, all features, thr 0.2)
+  main_compact.{csv,tex}     MAE / F1 / AUPRC per horizon (paper-width version of main)
+  chronos_graph.{csv,tex}    Chronos adapters: MLP vs GAT (road / learned / both) vs no-embedding ablation
+  cost.csv                   parameters, epochs, training minutes per model
   transitions.{csv,tex}      emergence / persistence / dissipation F1 + AUPRC per horizon, with event counts
   road_type.{csv,tex}        per road type at --h_detail
   peak.{csv,tex}             peak (8-10, 17-20) vs off-peak at --h_detail
   little_data.{csv,tex}      metrics vs train_frac
+  little_data_auprc.{csv,tex} AUPRC per model x train_frac at the first and last horizon
   position_ablation.{csv,tex}  with vs without features 7-11
   weather_ablation.{csv,tex}   with vs without weather inputs
   rethresh_0.5.{csv,tex}     re-scored at red_share >= 0.5 (if metrics_t0.5.json exist)
-and to results/figures/: learning_curve.png, transition_f1.png, error_map_<run>.png,
+and to results/figures/ (PDF + PNG): learning_curve, auprc_vs_horizon, transition_f1, error_map_<run>.png,
 error_diff_map_<a>_vs_<b>.png (per-segment MAE difference, e.g. graph vs no graph).
+If tables/per_segment_mae.csv exists (run,h,node,mae,n; made on Kaggle where the large test_preds.npz
+live), error_diff_map_<a>_vs_<b>_h<h>.{pdf,png} and error_diff_stats_h<h>.csv are drawn from it instead.
 """
 from __future__ import annotations
 
@@ -37,16 +43,35 @@ H_DEFAULT = [1, 2, 4]
 MIN_PER_STEP = 16
 NICE = {"persistence": "Persistence", "hist_avg": "Historical avg.", "gwn_none": "GWN, no graph",
         "gwn_map": "GWN, road graph", "gwn_adaptive": "GWN, adaptive graph", "gwn_both": "GWN, road + adaptive",
-        "dcrnn": "DCRNN", "stgcn": "STGCN"}
-ORDER = ["persistence", "hist_avg", "gwn_none", "gwn_map", "gwn_adaptive", "gwn_both", "dcrnn", "stgcn"]
+        "dcrnn": "DCRNN", "stgcn": "STGCN",
+        "zs_chronos-bolt-small": "Chronos-Bolt zero-shot", "zs_chronos2_univariate": "Chronos-2 zero-shot",
+        "zs_chronos2_group": "Chronos-2 zero-shot, grouped",
+        "fm_mlp": "Chronos + MLP (no graph)", "fm_gat_map": "Chronos + GAT, road graph",
+        "fm_gat_learned": "Chronos + GAT, learned graph", "fm_gat_both": "Chronos + GAT, road + learned",
+        "fm_gat_map_norep": "Chronos + GAT, road, no embedding"}
+ORDER = ["persistence", "hist_avg", "gwn_none", "gwn_map", "gwn_adaptive", "gwn_both", "dcrnn", "stgcn",
+         "zs_chronos-bolt-small", "zs_chronos2_univariate", "zs_chronos2_group",
+         "fm_mlp", "fm_gat_map", "fm_gat_learned", "fm_gat_both", "fm_gat_map_norep"]
+MAIN_EXCLUDE = {"fm_gat_map_norep"}          # ablation only, shown in the chronos_graph table
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+# fixed colour + marker per model (colour follows the model in every figure); baselines in grey
+STYLE = {"persistence": ("#999999", "x", "--"), "hist_avg": ("#999999", "s", ":"),
+         "gwn_none": (SERIES[6], "v", "-"), "gwn_map": (SERIES[0], "o", "-"), "gwn_both": (SERIES[7], "^", "-"),
+         "dcrnn": (SERIES[1], "D", "-"), "stgcn": (SERIES[2], "P", "-"),
+         "zs_chronos-bolt-small": (SERIES[3], "*", "--"), "fm_mlp": (SERIES[4], "s", "-"),
+         "fm_gat_map": (SERIES[5], "o", "-")}
 INK, INK2 = "#191919", "#666666"
 
 
 def config_key(r):
     m = r.get("model", "")
-    base = f"gwn_{r.get('adj')}" if m == "gwn" else m
-    return base
+    if m == "gwn":
+        return f"gwn_{r.get('adj')}"
+    if m == "fm_gat":                                  # graph = map / learned / both
+        return f"fm_gat_{r.get('adj')}" + ("_norep" if r.get("no_rep") else "")
+    if m == "fm_mlp":
+        return "fm_mlp" + ("_norep" if r.get("no_rep") else "")
+    return m
 
 
 def label(key):
@@ -90,7 +115,10 @@ def frame(runs, group="overall"):
                                    "no_pos_feats", "no_weather", "node_subset", "epochs", "train_minutes", "n_params")}
         d.update(flat(r, group))
         recs.append(d)
-    return pd.DataFrame(recs)
+    df = pd.DataFrame(recs)
+    for c in ("epochs", "train_minutes", "n_params"):      # baselines store "" here
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    return df
 
 
 def agg_seeds(df, keys):
@@ -139,7 +167,7 @@ def to_latex(mean, std, cols, header_groups, caption_cols, d=3, best=None):
         for c in cols:
             v = row.get(c, np.nan)
             sd = std.iloc[i].get(c, np.nan) if (std is not None and row.get("n_seeds", 1) > 1) else None
-            t = fmt(v, sd, d)
+            t = fmt(v, sd, 4 if c.startswith(("mae", "rmse")) else d)
             if best and c in bests and np.isfinite(v) and abs(v - bests[c]) < 1e-12:
                 t = f"\\textbf{{{t}}}"
             cells.append(t)
@@ -173,40 +201,70 @@ def _style(ax):
     ax.yaxis.grid(True, color="#eeeeee", lw=0.8); ax.set_axisbelow(True)
 
 
-def fig_learning_curve(ld, h, path, plt):
-    metrics = [("auprc", "AUPRC (congested)"), ("emergence_f1", "Emergence F1"), ("mae", "MAE (cong. score)")]
-    fig, axes = plt.subplots(1, 3, figsize=(10, 3.1))
-    cfgs = [c for c in ORDER if c in set(ld["config"])] + sorted(set(ld["config"]) - set(ORDER))
-    for ax, (m, title) in zip(axes, metrics):
-        for i, c in enumerate(cfgs):
+def _save(fig, path_noext):
+    fig.savefig(path_noext + ".pdf", bbox_inches="tight")
+    fig.savefig(path_noext + ".png", dpi=300, bbox_inches="tight")
+
+
+def _line(ax, x, y, c):
+    col, mk, ls = STYLE.get(c, ("#444444", "o", "-"))
+    ax.plot(x, y, ls=ls, marker=mk, color=col, lw=1.6, ms=5, mec="white", mew=0.8, label=label(c))
+
+
+def fig_learning_curve(ld, hs, path, plt):
+    """AUPRC vs share of training data, one panel per horizon (sized for a 3.5 in column)."""
+    cfgs = [c for c in ORDER if c in set(ld["config"])]
+    fig, axes = plt.subplots(1, len(hs), figsize=(3.5, 2.5), sharey=True)
+    for ax, h in zip(np.atleast_1d(axes), hs):
+        for c in cfgs:
             s = ld[ld["config"] == c].sort_values("train_frac")
-            col = f"{m}_h{h}"
-            if col not in s or s[col].isna().all():
-                continue
-            ax.plot(s["train_frac"], s[col], "-o", color=SERIES[ORDER.index(c) % 8 if c in ORDER else i % 8],
-                    lw=2, ms=6, mec="white", mew=1.5, label=label(c))
+            _line(ax, s["train_frac"], s[f"auprc_h{h}"], c)
         ax.set_xscale("log"); ax.set_xticks([0.05, 0.1, 0.25, 1.0]); ax.set_xticklabels(["5%", "10%", "25%", "100%"])
-        ax.set_title(title, fontsize=9, color=INK, loc="left"); ax.set_xlabel("share of training data", fontsize=8, color=INK2)
+        ax.minorticks_off()
+        ax.set_title(f"{h * MIN_PER_STEP} min ahead", fontsize=8, color=INK, loc="left")
+        ax.set_xlabel("training data used", fontsize=7, color=INK2)
         _style(ax)
-    h_, l_ = axes[0].get_legend_handles_labels()
-    fig.legend(h_, l_, loc="lower center", ncol=min(len(l_), 5), frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.04))
-    fig.suptitle(f"Little-data learning curve, horizon {h} step(s) (~{h * MIN_PER_STEP} min)", fontsize=10, color=INK, x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0.08, 1, 0.95)); fig.savefig(path, dpi=200, bbox_inches="tight"); plt.close(fig)
+    np.atleast_1d(axes)[0].set_ylabel("AUPRC (congested)", fontsize=7, color=INK2)
+    h_, l_ = np.atleast_1d(axes)[0].get_legend_handles_labels()
+    fig.legend(h_, l_, loc="upper center", ncol=2, frameon=False, fontsize=6.5, bbox_to_anchor=(0.5, 0.0),
+               handlelength=2.2, columnspacing=1.0)
+    fig.tight_layout(w_pad=0.6); _save(fig, path); plt.close(fig)
 
 
-def fig_transitions(main, h, path, plt):
+def fig_horizon(main, cfgs, H, path, plt):
+    """AUPRC vs forecast horizon for the main models."""
+    fig, ax = plt.subplots(figsize=(3.5, 2.6))
+    x = [h * MIN_PER_STEP for h in H]
+    for c in [c for c in cfgs if c in set(main["config"])]:
+        r = main[main["config"] == c].iloc[0]
+        _line(ax, x, [r[f"auprc_h{h}"] for h in H], c)
+    ax.set_xticks(x); ax.set_xticklabels([f"{v} min" for v in x])
+    ax.set_xlabel("forecast horizon", fontsize=7, color=INK2); ax.set_ylabel("AUPRC (congested)", fontsize=7, color=INK2)
+    _style(ax)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, frameon=False, fontsize=6.5, handlelength=2.2)
+    fig.tight_layout(); _save(fig, path); plt.close(fig)
+
+
+def fig_transitions(main, cfgs, hs, path, plt):
+    """Horizontal grouped bars: emergence / persistence / dissipation F1 per model, one panel per horizon."""
     kinds = [("emergence", "Emergence"), ("persistence", "Persistence"), ("dissipation", "Dissipation")]
-    labels = list(main["label"])
-    x = np.arange(len(labels)); w = 0.26
-    fig, ax = plt.subplots(figsize=(max(6, 0.9 * len(labels) + 2), 3.2))
-    for i, (k, t) in enumerate(kinds):
-        v = main.get(f"{k}_f1_h{h}", pd.Series([np.nan] * len(main))).to_numpy(float)
-        ax.bar(x + (i - 1) * w, np.nan_to_num(v), w - 0.03, color=SERIES[i], label=t, edgecolor="white", linewidth=1)
-    ax.set_xticks(x); ax.set_xticklabels(labels, rotation=25, ha="right", fontsize=8)
-    ax.set_ylabel(f"F1, horizon {h} (~{h * MIN_PER_STEP} min)", fontsize=8, color=INK2)
-    ax.set_ylim(0, 1); _style(ax)
-    ax.legend(frameon=False, fontsize=8, ncol=3, loc="upper left")
-    fig.tight_layout(); fig.savefig(path, dpi=200, bbox_inches="tight"); plt.close(fig)
+    sub = main.set_index("config").loc[[c for c in cfgs if c in set(main["config"])]]
+    y = np.arange(len(sub))[::-1]; w = 0.27
+    fig, axes = plt.subplots(1, len(hs), figsize=(3.5, 0.32 * len(sub) + 0.9), sharey=True)
+    for ax, h in zip(np.atleast_1d(axes), hs):
+        for i, (k, t) in enumerate(kinds):
+            v = sub[f"{k}_f1_h{h}"].to_numpy(float)
+            ax.barh(y + (1 - i) * w, np.nan_to_num(v), w - 0.04, color=SERIES[i], label=t, edgecolor="white", linewidth=0.5)
+        ax.set_xlim(0, 1); ax.set_xticks([0, 0.5, 1]); _style(ax)
+        ax.xaxis.grid(True, color="#eeeeee", lw=0.8); ax.yaxis.grid(False)
+        ax.set_title(f"{h * MIN_PER_STEP} min ahead", fontsize=8, color=INK, loc="left")
+        ax.set_xlabel("F1", fontsize=7, color=INK2)
+    ax0 = np.atleast_1d(axes)[0]
+    names = {"persistence": "Last value (persistence)"}       # avoid clash with the transition type
+    ax0.set_yticks(y); ax0.set_yticklabels([names.get(c, label(c)) for c in sub.index], fontsize=6.5)
+    h_, l_ = ax0.get_legend_handles_labels()
+    fig.legend(h_, l_, loc="upper center", ncol=3, frameon=False, fontsize=6.5, bbox_to_anchor=(0.6, 0.0))
+    fig.tight_layout(w_pad=0.5); _save(fig, path); plt.close(fig)
 
 
 def per_segment_mae(run_dir, h, mi):
@@ -228,12 +286,12 @@ def per_segment_mae(run_dir, h, mi):
     return out
 
 
-def fig_map(values, segs, path, title, plt, diverging=False):
+def fig_map(values, segs, path, title, plt, diverging=False, size=6.5, cbar_label=None):
     from matplotlib.collections import LineCollection
     from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm, Normalize
     from shapely import wkt
     lines = [np.asarray(wkt.loads(g).coords) for g in segs["geometry_wkt"]]
-    fig, ax = plt.subplots(figsize=(6.5, 6.5))
+    fig, ax = plt.subplots(figsize=(size, size))
     nan = ~np.isfinite(values)
     ax.add_collection(LineCollection([l for l, n in zip(lines, nan) if n], colors="#dddddd", linewidths=0.6))
     vals = values[~nan]
@@ -244,7 +302,8 @@ def fig_map(values, segs, path, title, plt, diverging=False):
     else:
         cmap = LinearSegmentedColormap.from_list("seq", ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"])
         norm = Normalize(np.nanpercentile(vals, 2), np.nanpercentile(vals, 98))
-    lc = LineCollection([l for l, n in zip(lines, nan) if not n], array=vals, cmap=cmap, norm=norm, linewidths=1.3)
+    lc = LineCollection([l for l, n in zip(lines, nan) if not n], array=vals, cmap=cmap, norm=norm,
+                        linewidths=1.3 * size / 6.5 + 0.3)
     ax.add_collection(lc)
     allc = np.concatenate(lines)
     ax.set_xlim(allc[:, 0].min(), allc[:, 0].max()); ax.set_ylim(allc[:, 1].min(), allc[:, 1].max())
@@ -253,9 +312,39 @@ def fig_map(values, segs, path, title, plt, diverging=False):
     for s in ax.spines.values():
         s.set_visible(False)
     cb = fig.colorbar(lc, ax=ax, shrink=0.6, pad=0.01)
-    cb.ax.tick_params(labelsize=7, colors=INK2); cb.outline.set_visible(False)
-    ax.set_title(title, fontsize=9, color=INK, loc="left")
-    fig.tight_layout(); fig.savefig(path, dpi=220, bbox_inches="tight"); plt.close(fig)
+    cb.ax.tick_params(labelsize=6, colors=INK2); cb.outline.set_visible(False)
+    if cbar_label:
+        cb.set_label(cbar_label, fontsize=6.5, color=INK2)
+    ax.set_title(title, fontsize=7 if size < 5 else 9, color=INK, loc="left")
+    fig.tight_layout()
+    if path.endswith(".png"):
+        fig.savefig(path, dpi=220, bbox_inches="tight")
+    else:
+        _save(fig, path)
+    plt.close(fig)
+
+
+def diff_maps_from_csv(csv_path, segs, pairs, h, fdir, tdir, plt):
+    """Per-segment MAE difference A - B from a precomputed per_segment_mae.csv (run,h,node,mae,n).
+    Used when the large test_preds.npz files live on Kaggle (computed there by a small CPU kernel)."""
+    ps = pd.read_csv(csv_path)
+    ps = ps[(ps["h"] == h) & (ps["n"] >= 20)]
+    stats = []
+    for ra, rb, title in pairs:
+        A = ps[ps["run"] == ra].set_index("node")["mae"]; B = ps[ps["run"] == rb].set_index("node")["mae"]
+        if A.empty or B.empty:
+            continue
+        d = (A - B).reindex(segs.index)
+        v = d.to_numpy(float)
+        fig_map(v, segs, os.path.join(fdir, f"error_diff_map_{ra}_vs_{rb}_h{h}"), title, plt, diverging=True,
+                size=3.5, cbar_label="MAE difference (blue = first model better)")
+        ok = np.isfinite(v)
+        stats.append({"run_a": ra, "run_b": rb, "h": h, "n_segments": int(ok.sum()),
+                      "share_a_better": float((v[ok] < 0).mean()), "mean_diff": float(v[ok].mean()),
+                      "median_diff": float(np.median(v[ok])), "p05": float(np.percentile(v[ok], 5)),
+                      "p95": float(np.percentile(v[ok], 95))})
+    if stats:
+        pd.DataFrame(stats).to_csv(os.path.join(tdir, f"error_diff_stats_h{h}.csv"), index=False)
 
 
 # ---------------------------------------------------------------------- main
@@ -298,15 +387,31 @@ def main(argv=None):
     keys = ["config", "train_frac", "no_pos_feats", "no_weather", "thresh"]
     nowx = lambda df: df["no_weather"].astype(bool)  # noqa: E731
 
-    def main_sel(df):
+    def full_sel(df):
         return df[(df["train_frac"] == 1.0) & (~df["no_pos_feats"].astype(bool)) & (~nowx(df))
                   & (np.isclose(df["thresh"].astype(float), 0.2))]
+
+    def main_sel(df):
+        df = full_sel(df)
+        return df[~df["config"].isin(MAIN_EXCLUDE)]
 
     # main table
     mean, std = agg_seeds(main_sel(full), keys); mean, std = sort_cfg(mean), std.loc[sort_cfg(mean).index] if len(std) else std
     cols = [f"{m}_h{hh}" for hh in H for m in ("mae", "rmse", "f1", "auroc", "auprc")]
     write(mean, std, cols, "main", tdir, [(hz_label(hh), 5) for hh in H], ["MAE", "RMSE", "F1", "AUROC", "AUPRC"] * len(H))
     main_mean = mean.assign(label=mean["config"].map(label))
+    # compact main table for the paper: MAE / F1 / AUPRC per horizon
+    write(mean, std, [f"{m}_h{hh}" for hh in H for m in ("mae", "f1", "auprc")], "main_compact", tdir,
+          [(hz_label(hh), 3) for hh in H], ["MAE", "F1", "AUPRC"] * len(H))
+    # cost: parameters, epochs, training minutes (mean over seeds)
+    cost = mean[["config", "n_seeds", "n_params", "epochs", "train_minutes"]].copy()
+    cost.assign(label=cost["config"].map(label)).to_csv(os.path.join(tdir, "cost.csv"), index=False)
+    # does Chronos need a graph? adapter variants (all full data, all features)
+    cg, cgs = agg_seeds(full_sel(full)[lambda d: d["config"].str.startswith("fm_")], keys)
+    if len(cg):
+        cgs = cgs.loc[sort_cfg(cg).index]; cg = sort_cfg(cg)
+        write(cg, cgs, [f"{m}_h{hh}" for hh in H for m in ("mae", "auprc", "emergence_f1")], "chronos_graph", tdir,
+              [(hz_label(hh), 3) for hh in H], ["MAE", "AUPRC", "Em.\\ F1"] * len(H))
     # transitions
     cols = [f"{t}_{m}_h{hh}" for hh in H for t, m in (("emergence", "f1"), ("emergence", "auprc"),
                                                     ("persistence", "f1"), ("dissipation", "f1"))]
@@ -338,7 +443,8 @@ def main(argv=None):
             wide = long.pivot_table(index="config", columns="group", values=metric).reindex(columns=gnames).reset_index()
             wide = sort_cfg(wide)
             wide.columns = [str(c) for c in wide.columns]
-            write(wide, None, gnames, f"{name}_{mname}", tdir, None, [g.replace("_", " ") for g in gnames])
+            write(wide, None, gnames, f"{name}_{mname}", tdir, None, [g.replace("_", " ") for g in gnames],
+                  d=4 if mname == "MAE" else 3)
     # little-data curve
     ld = full[(~full["no_pos_feats"].astype(bool)) & (~nowx(full)) & np.isclose(full["thresh"].astype(float), 0.2)]
     ld_mean, ld_std = agg_seeds(ld, keys)
@@ -349,6 +455,14 @@ def main(argv=None):
         ld_mean["label"] = ld_mean["config"].map(label) + " (" + (ld_mean["train_frac"] * 100).round().astype(int).astype(str) + "\\%)"
         write(ld_mean, None, [f"mae_h{h}", f"f1_h{h}", f"auprc_h{h}", f"emergence_f1_h{h}", f"emergence_auprc_h{h}"],
               "little_data", tdir, None, ["MAE", "F1", "AUPRC", "Em.\\ F1", "Em.\\ AUPRC"], best=False)
+        fr = sorted(ld_mean["train_frac"].unique())
+        hh2 = [H[0], H[-1]]
+        wide = ld_mean.pivot_table(index="config", columns="train_frac", values=[f"auprc_h{x}" for x in hh2])
+        wide.columns = [f"{m}_tf{f:g}" for m, f in wide.columns]
+        wide = sort_cfg(wide.reset_index())
+        cols = [f"auprc_h{x}_tf{f:g}" for x in hh2 for f in fr]
+        write(wide, None, cols, "little_data_auprc", tdir, [(hz_label(x), len(fr)) for x in hh2],
+              [f"{round(f * 100)}\\%" for f in fr] * 2)
     # position ablation
     pa = full[(full["train_frac"] == 1.0) & (~nowx(full)) & np.isclose(full["thresh"].astype(float), 0.2)]
     pm, _ = agg_seeds(pa, keys)
@@ -356,8 +470,8 @@ def main(argv=None):
     pm = sort_cfg(pm[pm["config"].isin(both[both > 1].index)])
     if len(pm):
         pm["label"] = pm["config"].map(label) + np.where(pm["no_pos_feats"].astype(bool), " w/o pos.\\ feats", "")
-        write(pm, None, [f"mae_h{h}", f"f1_h{h}", f"auprc_h{h}", f"emergence_f1_h{h}", f"dissipation_f1_h{h}"],
-              "position_ablation", tdir, None, ["MAE", "F1", "AUPRC", "Em.\\ F1", "Diss.\\ F1"], best=False)
+        write(pm, None, [f"mae_h{h}", f"f1_h{h}"] + [f"auprc_h{x}" for x in H] + [f"emergence_f1_h{h}", f"dissipation_f1_h{h}"],
+              "position_ablation", tdir, None, ["MAE", "F1"] + [f"AUPRC h{x}" for x in H] + ["Em.\\ F1", "Diss.\\ F1"], best=False)
     # weather ablation
     wa = full[(full["train_frac"] == 1.0) & (~full["no_pos_feats"].astype(bool)) & np.isclose(full["thresh"].astype(float), 0.2)]
     wm, _ = agg_seeds(wa, keys)
@@ -365,8 +479,8 @@ def main(argv=None):
     wm = sort_cfg(wm[wm["config"].isin(bw[bw > 1].index)])
     if len(wm):
         wm["label"] = wm["config"].map(label) + np.where(wm["no_weather"].astype(bool), " w/o weather", "")
-        write(wm, None, [f"mae_h{h}", f"f1_h{h}", f"auprc_h{h}", f"emergence_f1_h{h}", f"dissipation_f1_h{h}"],
-              "weather_ablation", tdir, None, ["MAE", "F1", "AUPRC", "Em.\\ F1", "Diss.\\ F1"], best=False)
+        write(wm, None, [f"mae_h{h}", f"f1_h{h}"] + [f"auprc_h{x}" for x in H] + [f"emergence_f1_h{h}", f"dissipation_f1_h{h}"],
+              "weather_ablation", tdir, None, ["MAE", "F1"] + [f"AUPRC h{x}" for x in H] + ["Em.\\ F1", "Diss.\\ F1"], best=False)
     # re-threshold at 0.5
     rr = [r for r in load_runs(R, "metrics_t0.5.json") if a.include_subsets or not r["node_subset"]]
     if rr:
@@ -382,10 +496,21 @@ def main(argv=None):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": INK, "axes.labelcolor": INK2})
+    fig_cfgs = ["persistence", "hist_avg", "gwn_map", "dcrnn", "stgcn", "zs_chronos-bolt-small", "fm_mlp", "fm_gat_map"]
     if len(ld_mean):
-        fig_learning_curve(ld_mean, h, os.path.join(fdir, "learning_curve.png"), plt)
+        fig_learning_curve(ld_mean, [H[0], H[-1]], os.path.join(fdir, "learning_curve"), plt)
     if len(main_mean):
-        fig_transitions(main_mean, h, os.path.join(fdir, "transition_f1.png"), plt)
+        fig_horizon(main_mean, fig_cfgs, H, os.path.join(fdir, "auprc_vs_horizon"), plt)
+        fig_transitions(main_mean, fig_cfgs, [H[0], H[-1]], os.path.join(fdir, "transition_f1"), plt)
+    # maps from precomputed per-segment MAE (no npz needed locally)
+    psc = os.path.join(tdir, "per_segment_mae.csv")
+    if os.path.exists(psc) and os.path.exists(a.segments):
+        segs = pd.read_parquet(a.segments, columns=["seg_id", "geometry_wkt"]).set_index("seg_id").sort_index()
+        pairs = [("fm_gat_map_s0", "fm_mlp_map_s0", "Chronos+GAT minus Chronos+MLP"),
+                 ("fm_gat_map_s0", "gwn_map_s0", "Chronos+GAT minus GWN (road graph)")]
+        for hh in (H[0], H[-1]):
+            diff_maps_from_csv(psc, segs, [(x, y, f"{t}, {hh * MIN_PER_STEP} min ahead") for x, y, t in pairs],
+                               hh, fdir, tdir, plt)
     # maps
     if os.path.exists(a.segments) and (os.path.exists(os.path.join(a.data_dir, "X.npy")) or os.path.exists(os.path.join(a.data_dir, "X_part_000.npy"))):
         from . import data as D

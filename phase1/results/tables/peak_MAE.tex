@@ -2,7 +2,20 @@
 \toprule
 Model & peak & offpeak \\
 \midrule
-Persistence & 0.020 & 0.011 \\
-Historical avg. & \textbf{0.025} & \textbf{0.016} \\
+Persistence & 0.0195 & 0.0115 \\
+Historical avg. & \textbf{0.0255} & \textbf{0.0159} \\
+GWN, no graph & 0.0182 & 0.0105 \\
+GWN, road graph & 0.0186 & 0.0108 \\
+GWN, adaptive graph & 0.0182 & 0.0107 \\
+GWN, road + adaptive & 0.0193 & 0.0114 \\
+DCRNN & 0.0188 & 0.0110 \\
+STGCN & 0.0187 & 0.0109 \\
+Chronos-Bolt zero-shot & 0.0189 & 0.0110 \\
+Chronos-2 zero-shot & 0.0186 & 0.0108 \\
+Chronos-2 zero-shot, grouped & 0.0185 & 0.0107 \\
+Chronos + MLP (no graph) & 0.0179 & 0.0105 \\
+Chronos + GAT, road graph & 0.0185 & 0.0106 \\
+Chronos + GAT, learned graph & 0.0184 & 0.0107 \\
+Chronos + GAT, road + learned & 0.0182 & 0.0105 \\
 \bottomrule
 \end{tabular}

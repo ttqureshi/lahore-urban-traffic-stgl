@@ -1,0 +1,44 @@
+02:55:45 train_frac=0.25: train steps (0, 1644) (chronological prefix)
+02:55:46 data T=9429 N=4577 F=12 split={'train': (0, 1644), 'val': (6576, 7552), 'test': (7552, 9429)} time-of-day from times.npy; device=cuda
+02:55:46 model dcrnn params=422,403 in_dim=52 amp=True
+02:55:48 anchors train=1599 val=961
+02:55:49   ep0 it0 loss 0.9499 mae 0.1402 bce 0.7655 (1s)
+02:56:48   ep0 it100 loss 0.1553 mae 0.0188 bce 0.1278 (60s)
+02:58:20 epoch 0: train 0.1688 val 0.15385 best 0.15385 bad 0 | 153s, total 2.5 min
+02:58:21   ep1 it0 loss 0.1478 mae 0.0233 bce 0.1171 (1s)
+02:59:20   ep1 it100 loss 0.1192 mae 0.0219 bce 0.0912 (60s)
+03:00:52 epoch 1: train 0.1073 val 0.14112 best 0.14112 bad 0 | 152s, total 5.1 min
+03:00:53   ep2 it0 loss 0.0706 mae 0.0131 bce 0.0527 (1s)
+03:01:52   ep2 it100 loss 0.0655 mae 0.0139 bce 0.0464 (60s)
+03:03:24 epoch 2: train 0.0983 val 0.14204 best 0.14112 bad 1 | 152s, total 7.6 min
+03:03:24   ep3 it0 loss 0.1233 mae 0.0172 bce 0.0960 (1s)
+03:04:23   ep3 it100 loss 0.0706 mae 0.0125 bce 0.0526 (60s)
+03:05:55 epoch 3: train 0.0928 val 0.13781 best 0.13781 bad 0 | 152s, total 10.1 min
+03:05:56   ep4 it0 loss 0.0935 mae 0.0131 bce 0.0748 (1s)
+03:06:55   ep4 it100 loss 0.0693 mae 0.0113 bce 0.0527 (60s)
+03:08:27 epoch 4: train 0.0908 val 0.13902 best 0.13781 bad 1 | 152s, total 12.7 min
+03:08:28   ep5 it0 loss 0.0688 mae 0.0111 bce 0.0534 (1s)
+03:09:27   ep5 it100 loss 0.1244 mae 0.0163 bce 0.1019 (60s)
+03:10:59 epoch 5: train 0.0887 val 0.13875 best 0.13781 bad 2 | 152s, total 15.2 min
+03:10:59   ep6 it0 loss 0.0851 mae 0.0139 bce 0.0658 (1s)
+03:11:58   ep6 it100 loss 0.0790 mae 0.0132 bce 0.0616 (60s)
+03:13:30 epoch 6: train 0.0879 val 0.13841 best 0.13781 bad 3 | 152s, total 17.7 min
+03:13:31   ep7 it0 loss 0.0829 mae 0.0156 bce 0.0626 (1s)
+03:14:30   ep7 it100 loss 0.0683 mae 0.0115 bce 0.0529 (60s)
+03:16:02 epoch 7: train 0.0855 val 0.13503 best 0.13503 bad 0 | 152s, total 20.2 min
+03:16:03   ep8 it0 loss 0.1061 mae 0.0141 bce 0.0860 (1s)
+03:17:02   ep8 it100 loss 0.1391 mae 0.0186 bce 0.1102 (60s)
+03:18:34 epoch 8: train 0.0863 val 0.13961 best 0.13503 bad 1 | 152s, total 22.8 min
+03:18:35   ep9 it0 loss 0.0583 mae 0.0131 bce 0.0395 (1s)
+03:19:33   ep9 it100 loss 0.0763 mae 0.0132 bce 0.0584 (60s)
+03:21:06 epoch 9: train 0.0846 val 0.14301 best 0.13503 bad 2 | 152s, total 25.3 min
+03:21:06   ep10 it0 loss 0.1098 mae 0.0162 bce 0.0846 (1s)
+03:22:05   ep10 it100 loss 0.0770 mae 0.0130 bce 0.0560 (60s)
+03:23:37 epoch 10: train 0.0850 val 0.14320 best 0.13503 bad 3 | 152s, total 27.8 min
+03:23:38   ep11 it0 loss 0.1030 mae 0.0187 bce 0.0792 (1s)
+03:24:37   ep11 it100 loss 0.0826 mae 0.0181 bce 0.0589 (60s)
+03:26:09 epoch 11: train 0.0824 val 0.14634 best 0.13503 bad 4 | 152s, total 30.4 min
+03:26:09 training finished: epochs=12 best_val=0.13503
+03:26:09 predicting val (961) and test (1847) anchors
+03:27:50 val-tuned cuts [0.6904296875, 0.66796875, 0.63330078125]
+03:28:49 done in 33.1 min -> /content/results/dcrnn_tf0.25_s0

@@ -1,0 +1,387 @@
+
+===== 2026-12-22 00:48:33 /usr/bin/python3 -m models.fm_adapter.train_adapter --data_dir /kaggle/tmp/model_input --cache /kaggle/tmp/fm_cache/chronos-bolt-small_L96_k64 --results_dir /kaggle/working/results --num_workers 2 --batch_size 8 --run_name fm_gat_map_s1 --adapter gat --graph map --seed 1
+00:48:42 data N=4577 | cached anchors train=3204 (frac 1.0) val=961 test=1847 | FM amazon/chronos-bolt-small L=96 rep_dim=128 | device cuda amp True
+00:48:42 adapter=gat graph=map relations=['down', 'up'] trainable params=261,967 (Chronos frozen, not counted) in_now=48
+00:48:42 train positive rate 0.0174 -> focal class weights pos 7.52 neg 1.00
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:220: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return l_mae + a.red_weight * l_red + a.lam * l_f, {"mae": float(l_mae), "red": float(l_red), "focal": float(l_f)}
+00:48:43   ep0 it0/401 loss 0.8305 mae 0.0102 focal 0.8166 (1s)
+00:48:51   ep0 it100/401 loss 0.2448 mae 0.0182 focal 0.2202 (9s)
+00:48:58   ep0 it200/401 loss 0.1592 mae 0.0157 focal 0.1374 (17s)
+00:49:06   ep0 it300/401 loss 0.1386 mae 0.0123 focal 0.1215 (24s)
+00:49:14   ep0 it400/401 loss 0.0962 mae 0.0102 focal 0.0811 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:49:19 epoch 0: train 0.2052 (mae 0.0142) val 0.15026 best 0.15026 bad 0 | 37s, total 0.6 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:49:19   ep1 it0/401 loss 0.1910 mae 0.0171 focal 0.1664 (0s)
+00:49:27   ep1 it100/401 loss 0.1177 mae 0.0129 focal 0.0996 (8s)
+00:49:35   ep1 it200/401 loss 0.1360 mae 0.0140 focal 0.1159 (16s)
+00:49:43   ep1 it300/401 loss 0.1343 mae 0.0151 focal 0.1137 (24s)
+00:49:51   ep1 it400/401 loss 0.0889 mae 0.0097 focal 0.0759 (33s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:49:56 epoch 1: train 0.1375 (mae 0.0138) val 0.14188 best 0.14188 bad 0 | 37s, total 1.2 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:49:56   ep2 it0/401 loss 0.1691 mae 0.0180 focal 0.1439 (0s)
+00:50:04   ep2 it100/401 loss 0.1009 mae 0.0116 focal 0.0849 (8s)
+00:50:13   ep2 it200/401 loss 0.1159 mae 0.0115 focal 0.1001 (16s)
+00:50:20   ep2 it300/401 loss 0.1221 mae 0.0125 focal 0.1054 (24s)
+00:50:28   ep2 it400/401 loss 0.1485 mae 0.0160 focal 0.1263 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:50:33 epoch 2: train 0.1329 (mae 0.0136) val 0.13641 best 0.13641 bad 0 | 37s, total 1.9 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:50:33   ep3 it0/401 loss 0.0888 mae 0.0095 focal 0.0755 (0s)
+00:50:41   ep3 it100/401 loss 0.1658 mae 0.0142 focal 0.1462 (8s)
+00:50:49   ep3 it200/401 loss 0.0822 mae 0.0095 focal 0.0693 (16s)
+00:50:57   ep3 it300/401 loss 0.1665 mae 0.0154 focal 0.1453 (24s)
+00:51:05   ep3 it400/401 loss 0.0408 mae 0.0077 focal 0.0301 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:51:10 epoch 3: train 0.1295 (mae 0.0131) val 0.13574 best 0.13574 bad 0 | 36s, total 2.5 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:51:10   ep4 it0/401 loss 0.1295 mae 0.0129 focal 0.1110 (0s)
+00:51:18   ep4 it100/401 loss 0.1566 mae 0.0164 focal 0.1338 (8s)
+00:51:26   ep4 it200/401 loss 0.1762 mae 0.0157 focal 0.1545 (16s)
+00:51:34   ep4 it300/401 loss 0.1403 mae 0.0135 focal 0.1220 (24s)
+00:51:42   ep4 it400/401 loss 0.1502 mae 0.0158 focal 0.1280 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:51:47 epoch 4: train 0.1278 (mae 0.0129) val 0.13244 best 0.13244 bad 0 | 37s, total 3.1 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:51:47   ep5 it0/401 loss 0.0874 mae 0.0103 focal 0.0731 (0s)
+00:51:55   ep5 it100/401 loss 0.1198 mae 0.0121 focal 0.1028 (8s)
+00:52:03   ep5 it200/401 loss 0.1883 mae 0.0160 focal 0.1660 (16s)
+00:52:11   ep5 it300/401 loss 0.1260 mae 0.0128 focal 0.1083 (24s)
+00:52:19   ep5 it400/401 loss 0.1193 mae 0.0120 focal 0.1027 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:52:23 epoch 5: train 0.1262 (mae 0.0128) val 0.13096 best 0.13096 bad 0 | 36s, total 3.7 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:52:24   ep6 it0/401 loss 0.1472 mae 0.0135 focal 0.1289 (0s)
+00:52:31   ep6 it100/401 loss 0.1185 mae 0.0139 focal 0.0997 (8s)
+00:52:39   ep6 it200/401 loss 0.1076 mae 0.0116 focal 0.0917 (16s)
+00:52:47   ep6 it300/401 loss 0.1888 mae 0.0188 focal 0.1629 (24s)
+00:52:55   ep6 it400/401 loss 0.1229 mae 0.0123 focal 0.1061 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:53:00 epoch 6: train 0.1242 (mae 0.0126) val 0.13044 best 0.13044 bad 0 | 37s, total 4.3 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:53:00   ep7 it0/401 loss 0.1600 mae 0.0149 focal 0.1394 (0s)
+00:53:08   ep7 it100/401 loss 0.1268 mae 0.0137 focal 0.1077 (8s)
+00:53:16   ep7 it200/401 loss 0.1399 mae 0.0122 focal 0.1229 (16s)
+00:53:24   ep7 it300/401 loss 0.1204 mae 0.0112 focal 0.1050 (24s)
+00:53:32   ep7 it400/401 loss 0.0973 mae 0.0118 focal 0.0814 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:53:37 epoch 7: train 0.1232 (mae 0.0126) val 0.12950 best 0.12950 bad 0 | 37s, total 4.9 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:53:37   ep8 it0/401 loss 0.1224 mae 0.0125 focal 0.1051 (0s)
+00:53:45   ep8 it100/401 loss 0.1787 mae 0.0159 focal 0.1567 (8s)
+00:53:53   ep8 it200/401 loss 0.0722 mae 0.0082 focal 0.0610 (16s)
+00:54:01   ep8 it300/401 loss 0.1793 mae 0.0176 focal 0.1549 (24s)
+00:54:09   ep8 it400/401 loss 0.1508 mae 0.0151 focal 0.1302 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:54:14 epoch 8: train 0.1220 (mae 0.0125) val 0.12857 best 0.12857 bad 0 | 37s, total 5.5 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:54:14   ep9 it0/401 loss 0.1800 mae 0.0177 focal 0.1552 (0s)
+00:54:22   ep9 it100/401 loss 0.1066 mae 0.0105 focal 0.0919 (8s)
+00:54:30   ep9 it200/401 loss 0.0987 mae 0.0107 focal 0.0842 (16s)
+00:54:38   ep9 it300/401 loss 0.0707 mae 0.0080 focal 0.0594 (24s)
+00:54:46   ep9 it400/401 loss 0.0781 mae 0.0085 focal 0.0665 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:54:51 epoch 9: train 0.1206 (mae 0.0123) val 0.12686 best 0.12686 bad 0 | 37s, total 6.1 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:54:51   ep10 it0/401 loss 0.1055 mae 0.0106 focal 0.0909 (0s)
+00:54:59   ep10 it100/401 loss 0.1380 mae 0.0137 focal 0.1190 (8s)
+00:55:07   ep10 it200/401 loss 0.1456 mae 0.0151 focal 0.1251 (16s)
+00:55:15   ep10 it300/401 loss 0.1607 mae 0.0156 focal 0.1392 (24s)
+00:55:23   ep10 it400/401 loss 0.1747 mae 0.0164 focal 0.1521 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:55:28 epoch 10: train 0.1201 (mae 0.0122) val 0.12720 best 0.12686 bad 1 | 37s, total 6.8 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:55:28   ep11 it0/401 loss 0.1270 mae 0.0127 focal 0.1094 (0s)
+00:55:36   ep11 it100/401 loss 0.1123 mae 0.0115 focal 0.0967 (8s)
+00:55:44   ep11 it200/401 loss 0.1254 mae 0.0128 focal 0.1080 (16s)
+00:55:52   ep11 it300/401 loss 0.0720 mae 0.0095 focal 0.0591 (24s)
+00:56:00   ep11 it400/401 loss 0.1857 mae 0.0168 focal 0.1627 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:56:05 epoch 11: train 0.1190 (mae 0.0122) val 0.12647 best 0.12647 bad 0 | 37s, total 7.4 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:56:05   ep12 it0/401 loss 0.1348 mae 0.0144 focal 0.1158 (0s)
+00:56:13   ep12 it100/401 loss 0.1412 mae 0.0143 focal 0.1220 (8s)
+00:56:21   ep12 it200/401 loss 0.1109 mae 0.0125 focal 0.0935 (16s)
+00:56:29   ep12 it300/401 loss 0.0943 mae 0.0115 focal 0.0789 (24s)
+00:56:37   ep12 it400/401 loss 0.0708 mae 0.0078 focal 0.0602 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:56:42 epoch 12: train 0.1180 (mae 0.0121) val 0.12588 best 0.12588 bad 0 | 37s, total 8.0 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:56:42   ep13 it0/401 loss 0.1668 mae 0.0153 focal 0.1452 (0s)
+00:56:50   ep13 it100/401 loss 0.1443 mae 0.0131 focal 0.1263 (8s)
+00:56:58   ep13 it200/401 loss 0.0983 mae 0.0103 focal 0.0843 (16s)
+00:57:06   ep13 it300/401 loss 0.1006 mae 0.0104 focal 0.0864 (24s)
+00:57:14   ep13 it400/401 loss 0.1393 mae 0.0138 focal 0.1204 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:57:19 epoch 13: train 0.1173 (mae 0.0120) val 0.12591 best 0.12588 bad 1 | 37s, total 8.6 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:57:19   ep14 it0/401 loss 0.1349 mae 0.0127 focal 0.1172 (0s)
+00:57:27   ep14 it100/401 loss 0.1138 mae 0.0119 focal 0.0975 (8s)
+00:57:35   ep14 it200/401 loss 0.1173 mae 0.0126 focal 0.1000 (16s)
+00:57:43   ep14 it300/401 loss 0.1441 mae 0.0148 focal 0.1234 (24s)
+00:57:51   ep14 it400/401 loss 0.1671 mae 0.0160 focal 0.1452 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:57:56 epoch 14: train 0.1165 (mae 0.0119) val 0.12592 best 0.12588 bad 2 | 37s, total 9.2 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:57:56   ep15 it0/401 loss 0.1085 mae 0.0116 focal 0.0926 (0s)
+00:58:05   ep15 it100/401 loss 0.0815 mae 0.0099 focal 0.0683 (8s)
+00:58:13   ep15 it200/401 loss 0.1110 mae 0.0117 focal 0.0949 (16s)
+00:58:21   ep15 it300/401 loss 0.2053 mae 0.0176 focal 0.1816 (24s)
+00:58:29   ep15 it400/401 loss 0.0379 mae 0.0051 focal 0.0312 (33s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:58:34 epoch 15: train 0.1152 (mae 0.0118) val 0.12459 best 0.12459 bad 0 | 37s, total 9.9 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:58:34   ep16 it0/401 loss 0.1067 mae 0.0108 focal 0.0918 (0s)
+00:58:42   ep16 it100/401 loss 0.1483 mae 0.0145 focal 0.1281 (8s)
+00:58:50   ep16 it200/401 loss 0.1125 mae 0.0111 focal 0.0973 (16s)
+00:58:58   ep16 it300/401 loss 0.1433 mae 0.0124 focal 0.1260 (24s)
+00:59:06   ep16 it400/401 loss 0.1408 mae 0.0132 focal 0.1223 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:59:11 epoch 16: train 0.1146 (mae 0.0117) val 0.12519 best 0.12459 bad 1 | 37s, total 10.5 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:59:11   ep17 it0/401 loss 0.0675 mae 0.0085 focal 0.0559 (0s)
+00:59:19   ep17 it100/401 loss 0.0722 mae 0.0085 focal 0.0608 (8s)
+00:59:27   ep17 it200/401 loss 0.1207 mae 0.0125 focal 0.1034 (16s)
+00:59:35   ep17 it300/401 loss 0.1359 mae 0.0147 focal 0.1154 (24s)
+00:59:43   ep17 it400/401 loss 0.0666 mae 0.0080 focal 0.0557 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:59:48 epoch 17: train 0.1136 (mae 0.0117) val 0.12597 best 0.12459 bad 2 | 37s, total 11.1 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+00:59:48   ep18 it0/401 loss 0.1231 mae 0.0125 focal 0.1060 (0s)
+00:59:56   ep18 it100/401 loss 0.1332 mae 0.0137 focal 0.1142 (8s)
+01:00:04   ep18 it200/401 loss 0.0930 mae 0.0086 focal 0.0814 (16s)
+01:00:12   ep18 it300/401 loss 0.0983 mae 0.0100 focal 0.0845 (24s)
+01:00:20   ep18 it400/401 loss 0.1197 mae 0.0129 focal 0.1020 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:00:25 epoch 18: train 0.1131 (mae 0.0116) val 0.12459 best 0.12459 bad 0 | 37s, total 11.7 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:00:25   ep19 it0/401 loss 0.1107 mae 0.0113 focal 0.0951 (0s)
+01:00:33   ep19 it100/401 loss 0.1131 mae 0.0112 focal 0.0977 (8s)
+01:00:41   ep19 it200/401 loss 0.1401 mae 0.0139 focal 0.1210 (16s)
+01:00:49   ep19 it300/401 loss 0.1372 mae 0.0123 focal 0.1200 (24s)
+01:00:57   ep19 it400/401 loss 0.1136 mae 0.0126 focal 0.0967 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:01:02 epoch 19: train 0.1124 (mae 0.0116) val 0.12419 best 0.12419 bad 0 | 37s, total 12.3 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:01:03   ep20 it0/401 loss 0.0930 mae 0.0088 focal 0.0811 (0s)
+01:01:11   ep20 it100/401 loss 0.1344 mae 0.0140 focal 0.1149 (8s)
+01:01:19   ep20 it200/401 loss 0.1020 mae 0.0093 focal 0.0894 (16s)
+01:01:27   ep20 it300/401 loss 0.1444 mae 0.0143 focal 0.1247 (24s)
+01:01:35   ep20 it400/401 loss 0.1111 mae 0.0119 focal 0.0948 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:01:39 epoch 20: train 0.1121 (mae 0.0115) val 0.12347 best 0.12347 bad 0 | 37s, total 12.9 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:01:40   ep21 it0/401 loss 0.1609 mae 0.0168 focal 0.1376 (0s)
+01:01:48   ep21 it100/401 loss 0.1373 mae 0.0143 focal 0.1175 (8s)
+01:01:56   ep21 it200/401 loss 0.1769 mae 0.0149 focal 0.1568 (16s)
+01:02:04   ep21 it300/401 loss 0.1347 mae 0.0138 focal 0.1158 (24s)
+01:02:12   ep21 it400/401 loss 0.1603 mae 0.0159 focal 0.1380 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:02:16 epoch 21: train 0.1115 (mae 0.0115) val 0.12415 best 0.12347 bad 1 | 37s, total 13.6 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:02:16   ep22 it0/401 loss 0.1191 mae 0.0127 focal 0.1016 (0s)
+01:02:24   ep22 it100/401 loss 0.1057 mae 0.0111 focal 0.0904 (8s)
+01:02:32   ep22 it200/401 loss 0.1840 mae 0.0177 focal 0.1596 (16s)
+01:02:40   ep22 it300/401 loss 0.1202 mae 0.0112 focal 0.1050 (24s)
+01:02:48   ep22 it400/401 loss 0.1652 mae 0.0167 focal 0.1418 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:02:53 epoch 22: train 0.1112 (mae 0.0115) val 0.12418 best 0.12347 bad 2 | 37s, total 14.2 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:02:53   ep23 it0/401 loss 0.1077 mae 0.0111 focal 0.0926 (0s)
+01:03:01   ep23 it100/401 loss 0.0834 mae 0.0093 focal 0.0709 (8s)
+01:03:09   ep23 it200/401 loss 0.0825 mae 0.0098 focal 0.0692 (16s)
+01:03:17   ep23 it300/401 loss 0.0958 mae 0.0102 focal 0.0819 (24s)
+01:03:25   ep23 it400/401 loss 0.0291 mae 0.0040 focal 0.0239 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:03:30 epoch 23: train 0.1105 (mae 0.0114) val 0.12350 best 0.12347 bad 3 | 37s, total 14.8 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:03:30   ep24 it0/401 loss 0.0910 mae 0.0095 focal 0.0780 (0s)
+01:03:38   ep24 it100/401 loss 0.1293 mae 0.0124 focal 0.1121 (8s)
+01:03:46   ep24 it200/401 loss 0.1016 mae 0.0100 focal 0.0880 (16s)
+01:03:54   ep24 it300/401 loss 0.1017 mae 0.0108 focal 0.0867 (24s)
+01:04:02   ep24 it400/401 loss 0.1331 mae 0.0134 focal 0.1150 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:04:07 epoch 24: train 0.1104 (mae 0.0114) val 0.12391 best 0.12347 bad 4 | 37s, total 15.4 min
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:04:07   ep25 it0/401 loss 0.1915 mae 0.0202 focal 0.1630 (0s)
+01:04:15   ep25 it100/401 loss 0.1241 mae 0.0127 focal 0.1069 (8s)
+01:04:23   ep25 it200/401 loss 0.1316 mae 0.0129 focal 0.1138 (16s)
+01:04:31   ep25 it300/401 loss 0.1314 mae 0.0135 focal 0.1128 (24s)
+01:04:39   ep25 it400/401 loss 0.0871 mae 0.0097 focal 0.0739 (32s)
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:04:43 epoch 25: train 0.1098 (mae 0.0114) val 0.12427 best 0.12347 bad 5 | 37s, total 16.0 min
+01:04:43 training finished: epochs=26 best_val=0.12347
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+/kaggle/tmp/code/models/fm_adapter/train_adapter.py:127: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "x": torch.from_numpy(np.array(x_t)), "m": torch.from_numpy(np.asarray(mi.mask[t:t + 1], bool)),
+01:05:00 val-tuned cuts [0.64013671875, 0.6376953125, 0.63134765625]
+[fm_gat_map_s1] thr=0.2 h=1: MAE 0.0110 RMSE 0.0400 F1 0.727 AUROC 0.987 AUPRC 0.798 | emerg F1 0.259 AUPRC 0.279 | persist F1 0.851 | dissip F1 0.413
+[fm_gat_map_s1] thr=0.2 h=2: MAE 0.0121 RMSE 0.0437 F1 0.696 AUROC 0.984 AUPRC 0.764 | emerg F1 0.296 AUPRC 0.299 | persist F1 0.834 | dissip F1 0.518
+[fm_gat_map_s1] thr=0.2 h=4: MAE 0.0137 RMSE 0.0480 F1 0.663 AUROC 0.979 AUPRC 0.725 | emerg F1 0.345 AUPRC 0.328 | persist F1 0.818 | dissip F1 0.625
+wrote /kaggle/working/results/fm_gat_map_s1/metrics.json
+01:06:10 done in 17.5 min -> /kaggle/working/results/fm_gat_map_s1

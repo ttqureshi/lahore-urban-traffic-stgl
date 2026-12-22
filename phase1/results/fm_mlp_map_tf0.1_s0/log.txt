@@ -1,0 +1,40 @@
+00:42:25 data N=4577 | cached anchors train=309 (frac 0.1) val=961 test=1847 | FM amazon/chronos-bolt-small L=96 rep_dim=128 | device cuda amp True
+00:42:25 adapter=mlp graph=map relations=['down', 'up'] trainable params=259,663 (Chronos frozen, not counted) in_now=48
+00:42:25 train positive rate 0.0121 -> focal class weights pos 9.03 neg 1.00
+00:42:27   ep0 it0/39 loss 0.7677 mae 0.0088 focal 0.7558 (1s)
+00:42:32 epoch 0: train 0.2743 (mae 0.0132) val 0.19552 best 0.19552 bad 0 | 7s, total 0.1 min
+00:42:32   ep1 it0/39 loss 0.1395 mae 0.0152 focal 0.1178 (0s)
+00:42:38 epoch 1: train 0.1422 (mae 0.0137) val 0.16903 best 0.16903 bad 0 | 6s, total 0.2 min
+00:42:38   ep2 it0/39 loss 0.1521 mae 0.0128 focal 0.1341 (0s)
+00:42:44 epoch 2: train 0.1324 (mae 0.0118) val 0.16250 best 0.16250 bad 0 | 6s, total 0.3 min
+00:42:44   ep3 it0/39 loss 0.1106 mae 0.0099 focal 0.0966 (0s)
+00:42:49 epoch 3: train 0.1291 (mae 0.0130) val 0.16413 best 0.16250 bad 1 | 6s, total 0.4 min
+00:42:50   ep4 it0/39 loss 0.0881 mae 0.0099 focal 0.0747 (0s)
+00:42:55 epoch 4: train 0.1258 (mae 0.0117) val 0.15961 best 0.15961 bad 0 | 6s, total 0.5 min
+00:42:55   ep5 it0/39 loss 0.1078 mae 0.0096 focal 0.0945 (0s)
+00:43:01 epoch 5: train 0.1230 (mae 0.0112) val 0.15986 best 0.15961 bad 1 | 6s, total 0.6 min
+00:43:01   ep6 it0/39 loss 0.1304 mae 0.0124 focal 0.1134 (0s)
+00:43:07 epoch 6: train 0.1211 (mae 0.0110) val 0.15769 best 0.15769 bad 0 | 6s, total 0.7 min
+00:43:07   ep7 it0/39 loss 0.1407 mae 0.0124 focal 0.1232 (0s)
+00:43:13 epoch 7: train 0.1210 (mae 0.0112) val 0.15719 best 0.15719 bad 0 | 6s, total 0.8 min
+00:43:13   ep8 it0/39 loss 0.1271 mae 0.0104 focal 0.1120 (0s)
+00:43:19 epoch 8: train 0.1177 (mae 0.0108) val 0.15652 best 0.15652 bad 0 | 6s, total 0.9 min
+00:43:19   ep9 it0/39 loss 0.1400 mae 0.0130 focal 0.1221 (0s)
+00:43:25 epoch 9: train 0.1164 (mae 0.0109) val 0.15714 best 0.15652 bad 1 | 6s, total 1.0 min
+00:43:25   ep10 it0/39 loss 0.1236 mae 0.0107 focal 0.1086 (0s)
+00:43:30 epoch 10: train 0.1150 (mae 0.0112) val 0.15720 best 0.15652 bad 2 | 6s, total 1.1 min
+00:43:31   ep11 it0/39 loss 0.1057 mae 0.0104 focal 0.0915 (0s)
+00:43:36 epoch 11: train 0.1127 (mae 0.0106) val 0.15544 best 0.15544 bad 0 | 6s, total 1.2 min
+00:43:37   ep12 it0/39 loss 0.1370 mae 0.0132 focal 0.1189 (0s)
+00:43:42 epoch 12: train 0.1111 (mae 0.0105) val 0.15728 best 0.15544 bad 1 | 6s, total 1.3 min
+00:43:43   ep13 it0/39 loss 0.1435 mae 0.0127 focal 0.1257 (0s)
+00:43:49 epoch 13: train 0.1108 (mae 0.0104) val 0.15693 best 0.15544 bad 2 | 7s, total 1.4 min
+00:43:49   ep14 it0/39 loss 0.1213 mae 0.0104 focal 0.1065 (0s)
+00:43:55 epoch 14: train 0.1093 (mae 0.0104) val 0.15711 best 0.15544 bad 3 | 6s, total 1.5 min
+00:43:55   ep15 it0/39 loss 0.0703 mae 0.0080 focal 0.0595 (0s)
+00:44:01 epoch 15: train 0.1067 (mae 0.0101) val 0.15810 best 0.15544 bad 4 | 6s, total 1.6 min
+00:44:01   ep16 it0/39 loss 0.0893 mae 0.0095 focal 0.0767 (0s)
+00:44:07 epoch 16: train 0.1063 (mae 0.0100) val 0.15751 best 0.15544 bad 5 | 6s, total 1.7 min
+00:44:07 training finished: epochs=17 best_val=0.15544
+00:44:20 val-tuned cuts [0.6484375, 0.6396484375, 0.64453125]
+00:45:38 done in 3.2 min -> /kaggle/working/results/fm_mlp_map_tf0.1_s0

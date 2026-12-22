@@ -1,0 +1,27 @@
+{
+ "which": "chronos2",
+ "data_dir": "/kaggle/tmp/model_input",
+ "cache": null,
+ "results_dir": "/kaggle/working/results",
+ "run_name": "zs_chronos2_group_g64",
+ "thresh": 0.2,
+ "horizons": [
+  1,
+  2,
+  4
+ ],
+ "segments": null,
+ "force": false,
+ "c2_model": "amazon/chronos-2",
+ "c2_mode": "group",
+ "group": 64,
+ "L": 96,
+ "P_anchor": 12,
+ "val_every": 4,
+ "test_every": 4,
+ "max_per_split": 0,
+ "batch_size": 1024,
+ "node_subset": 0,
+ "seed": 0,
+ "device": null
+}

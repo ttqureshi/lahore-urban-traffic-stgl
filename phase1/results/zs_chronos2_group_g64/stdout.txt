@@ -1,0 +1,47 @@
+
+===== 2026-12-22 00:49:35 /usr/bin/python3 -m models.fm_adapter.zeroshot chronos2 --data_dir /kaggle/tmp/model_input --results_dir /kaggle/working/results --run_name zs_chronos2_group_g64 --val_every 4 --test_every 4 --batch_size 1024 --c2_mode group --group 64
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights:  51%|█████     | 86/170 [00:00<00:00, 849.75it/s]Loading weights: 100%|██████████| 170/170 [00:00<00:00, 796.61it/s]
+00:50:03   val 1/241 anchors, 0.1 min
+00:52:24   val 21/241 anchors, 2.5 min
+00:54:43   val 41/241 anchors, 4.8 min
+00:57:02   val 61/241 anchors, 7.1 min
+00:59:21   val 81/241 anchors, 9.4 min
+01:01:42   val 101/241 anchors, 11.8 min
+01:04:02   val 121/241 anchors, 14.1 min
+01:06:23   val 141/241 anchors, 16.4 min
+01:08:43   val 161/241 anchors, 18.8 min
+01:11:03   val 181/241 anchors, 21.1 min
+01:13:23   val 201/241 anchors, 23.5 min
+01:15:43   val 221/241 anchors, 25.8 min
+01:18:02   val 241/241 anchors, 28.1 min
+01:18:10   test 1/462 anchors, 28.2 min
+01:20:30   test 21/462 anchors, 30.6 min
+01:22:51   test 41/462 anchors, 32.9 min
+01:25:10   test 61/462 anchors, 35.2 min
+01:27:30   test 81/462 anchors, 37.6 min
+01:29:49   test 101/462 anchors, 39.9 min
+01:32:08   test 121/462 anchors, 42.2 min
+01:34:27   test 141/462 anchors, 44.5 min
+01:36:47   test 161/462 anchors, 46.9 min
+01:39:07   test 181/462 anchors, 49.2 min
+01:41:28   test 201/462 anchors, 51.5 min
+01:43:48   test 221/462 anchors, 53.9 min
+01:46:09   test 241/462 anchors, 56.2 min
+01:48:29   test 261/462 anchors, 58.6 min
+01:50:49   test 281/462 anchors, 60.9 min
+01:53:10   test 301/462 anchors, 63.2 min
+01:55:30   test 321/462 anchors, 65.6 min
+01:57:51   test 341/462 anchors, 67.9 min
+02:00:11   test 361/462 anchors, 70.3 min
+02:02:32   test 381/462 anchors, 72.6 min
+02:04:52   test 401/462 anchors, 74.9 min
+02:07:12   test 421/462 anchors, 77.3 min
+02:09:32   test 441/462 anchors, 79.6 min
+02:11:52   test 461/462 anchors, 81.9 min
+02:12:01 zs_chronos2_group: val anchors 241, test anchors 462
+02:12:01 val-tuned cuts [0.35498046875, 0.420654296875, 0.401123046875]
+[zs_chronos2_group_g64] thr=0.2 h=1: MAE 0.0109 RMSE 0.0405 F1 0.711 AUROC 0.937 AUPRC 0.727 | emerg F1 0.241 AUPRC 0.174 | persist F1 0.842 | dissip F1 0.410
+[zs_chronos2_group_g64] thr=0.2 h=2: MAE 0.0123 RMSE 0.0452 F1 0.670 AUROC 0.921 AUPRC 0.676 | emerg F1 0.191 AUPRC 0.173 | persist F1 0.817 | dissip F1 0.502
+[zs_chronos2_group_g64] thr=0.2 h=4: MAE 0.0142 RMSE 0.0505 F1 0.621 AUROC 0.900 AUPRC 0.606 | emerg F1 0.199 AUPRC 0.164 | persist F1 0.785 | dissip F1 0.506
+wrote /kaggle/working/results/zs_chronos2_group_g64/metrics.json

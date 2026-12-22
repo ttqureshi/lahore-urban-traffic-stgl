@@ -1,0 +1,13 @@
+x,y,version,method,r,p_exact_perm_two_sided,n_sensors,n_permutations
+congestion_score_mean,pm25_mean_paired,raw,pearson,-0.1834,0.7115,7,5040
+congestion_score_mean,pm25_mean_paired,raw,spearman,-0.1786,0.7131,7,5040
+congestion_score_mean,pm25_anom_mean_paired,hour_anomaly,pearson,-0.2002,0.6883,7,5040
+congestion_score_mean,pm25_anom_mean_paired,hour_anomaly,spearman,-0.0714,0.9063,7,5040
+congestion_score_mean,pm25_mean_all_hours,raw_all_pm25_hours,pearson,-0.1441,0.7558,7,5040
+congestion_score_mean,pm25_mean_all_hours,raw_all_pm25_hours,spearman,-0.0714,0.9063,7,5040
+red_share_len_weighted_mean,pm25_mean_paired,raw,pearson,0.1716,0.7196,7,5040
+red_share_len_weighted_mean,pm25_mean_paired,raw,spearman,0.3214,0.4976,7,5040
+red_share_len_weighted_mean,pm25_anom_mean_paired,hour_anomaly,pearson,0.1309,0.7823,7,5040
+red_share_len_weighted_mean,pm25_anom_mean_paired,hour_anomaly,spearman,0.4286,0.3536,7,5040
+red_share_len_weighted_mean,pm25_mean_all_hours,raw_all_pm25_hours,pearson,0.1961,0.6567,7,5040
+red_share_len_weighted_mean,pm25_mean_all_hours,raw_all_pm25_hours,spearman,0.4286,0.3536,7,5040

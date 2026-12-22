@@ -1,0 +1,21 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Model & motorway & primary & secondary & tertiary & trunk \\
+\midrule
+Persistence & 0.403 & 0.567 & 0.590 & 0.466 & 0.469 \\
+Historical avg. & 0.295 & 0.566 & 0.616 & 0.448 & 0.531 \\
+GWN, no graph & 0.592 & 0.749 & 0.774 & 0.656 & 0.660 \\
+GWN, road graph & 0.591 & 0.756 & 0.780 & 0.667 & 0.668 \\
+GWN, adaptive graph & 0.588 & 0.747 & 0.771 & 0.654 & 0.660 \\
+GWN, road + adaptive & 0.584 & 0.753 & 0.777 & 0.660 & 0.663 \\
+DCRNN & 0.568 & 0.758 & 0.781 & 0.672 & 0.683 \\
+STGCN & 0.579 & 0.760 & 0.783 & 0.671 & 0.673 \\
+Chronos-Bolt zero-shot & 0.476 & 0.656 & 0.688 & 0.536 & 0.539 \\
+Chronos-2 zero-shot & 0.510 & 0.677 & 0.714 & 0.575 & 0.569 \\
+Chronos-2 zero-shot, grouped & 0.523 & 0.685 & 0.718 & 0.584 & 0.575 \\
+Chronos + MLP (no graph) & 0.590 & 0.769 & 0.796 & 0.681 & 0.678 \\
+Chronos + GAT, road graph & 0.590 & \textbf{0.776} & \textbf{0.797} & 0.682 & \textbf{0.689} \\
+Chronos + GAT, learned graph & 0.583 & 0.770 & 0.794 & 0.678 & 0.686 \\
+Chronos + GAT, road + learned & \textbf{0.594} & 0.773 & 0.795 & \textbf{0.684} & 0.683 \\
+\bottomrule
+\end{tabular}

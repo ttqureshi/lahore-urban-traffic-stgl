@@ -1,0 +1,21 @@
+\begin{tabular}{lrr}
+\toprule
+Model & peak & offpeak \\
+\midrule
+Persistence & 0.569 & 0.540 \\
+Historical avg. & 0.596 & 0.546 \\
+GWN, no graph & 0.749 & 0.733 \\
+GWN, road graph & 0.756 & 0.741 \\
+GWN, adaptive graph & 0.746 & 0.731 \\
+GWN, road + adaptive & 0.752 & 0.737 \\
+DCRNN & 0.757 & 0.742 \\
+STGCN & 0.757 & 0.744 \\
+Chronos-Bolt zero-shot & 0.649 & 0.644 \\
+Chronos-2 zero-shot & 0.684 & 0.668 \\
+Chronos-2 zero-shot, grouped & 0.688 & 0.674 \\
+Chronos + MLP (no graph) & 0.764 & 0.758 \\
+Chronos + GAT, road graph & \textbf{0.770} & \textbf{0.760} \\
+Chronos + GAT, learned graph & 0.766 & 0.756 \\
+Chronos + GAT, road + learned & 0.768 & 0.758 \\
+\bottomrule
+\end{tabular}

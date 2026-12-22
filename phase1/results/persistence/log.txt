@@ -1,4 +1,4 @@
-10:41:50 data T=9429 N=4577 F=12 split={'train': (0, 6576), 'val': (6576, 7552), 'test': (7552, 9429)} time-of-day from times.npy; device=cpu
-10:42:01 predicting val (961) and test (1847) anchors
-10:43:10 val-tuned cuts [0.2, 0.2, 0.2]
-10:44:17 done in 3.0 min -> G:\My Drive\MS AI\Semester_3\DLforTimeSpaceGraph\project\project\phase1\results\persistence
+21:51:22 data T=9429 N=4577 F=12 split={'train': (0, 6576), 'val': (6576, 7552), 'test': (7552, 9429)} time-of-day from times.npy; device=cpu
+21:51:23 predicting val (961) and test (1847) anchors
+21:51:36 val-tuned cuts [0.2, 0.2, 0.2]
+21:51:55 done in 0.6 min -> /kaggle/working/results/persistence

@@ -1,0 +1,12 @@
+
+===== 2026-12-21 21:51:19 /usr/bin/python3 -m models.train --data_dir /kaggle/tmp/model_input --results_dir /kaggle/working/results --run_name persistence --model persistence --num_workers 0
+21:51:22 data T=9429 N=4577 F=12 split={'train': (0, 6576), 'val': (6576, 7552), 'test': (7552, 9429)} time-of-day from times.npy; device=cpu
+21:51:23 predicting val (961) and test (1847) anchors
+/kaggle/tmp/code/models/data.py:415: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  "w": torch.from_numpy(np.asarray(mi.weather[sl], dtype=np.float32)),  # (P,C,W)
+21:51:36 val-tuned cuts [0.2, 0.2, 0.2]
+[persistence] thr=0.2 h=1: MAE 0.0114 RMSE 0.0438 F1 0.710 AUROC 0.905 AUPRC 0.617 | emerg F1 0.000 AUPRC 0.060 | persist F1 0.832 | dissip F1 0.000
+[persistence] thr=0.2 h=2: MAE 0.0132 RMSE 0.0489 F1 0.663 AUROC 0.884 AUPRC 0.549 | emerg F1 0.000 AUPRC 0.058 | persist F1 0.798 | dissip F1 0.000
+[persistence] thr=0.2 h=4: MAE 0.0157 RMSE 0.0555 F1 0.603 AUROC 0.856 AUPRC 0.466 | emerg F1 0.000 AUPRC 0.055 | persist F1 0.753 | dissip F1 0.000
+wrote /kaggle/working/results/persistence/metrics.json
+21:51:55 done in 0.6 min -> /kaggle/working/results/persistence

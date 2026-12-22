@@ -1,0 +1,8 @@
+
+===== 2026-12-22 00:47:13 /usr/bin/python3 -m models.fm_adapter.zeroshot bolt --data_dir /kaggle/tmp/model_input --cache /kaggle/tmp/fm_cache/chronos-bolt-small_L96_k64 --results_dir /kaggle/working/results --run_name zs_chronos-bolt-small
+00:47:52 zs_chronos-bolt-small: val anchors 961, test anchors 1847
+00:47:53 val-tuned cuts [0.315185546875, 0.326904296875, 0.3310546875]
+[zs_chronos-bolt-small] thr=0.2 h=1: MAE 0.0113 RMSE 0.0406 F1 0.694 AUROC 0.918 AUPRC 0.693 | emerg F1 0.214 AUPRC 0.134 | persist F1 0.836 | dissip F1 0.462
+[zs_chronos-bolt-small] thr=0.2 h=2: MAE 0.0127 RMSE 0.0449 F1 0.654 AUROC 0.901 AUPRC 0.641 | emerg F1 0.210 AUPRC 0.133 | persist F1 0.812 | dissip F1 0.509
+[zs_chronos-bolt-small] thr=0.2 h=4: MAE 0.0147 RMSE 0.0503 F1 0.601 AUROC 0.880 AUPRC 0.570 | emerg F1 0.202 AUPRC 0.126 | persist F1 0.780 | dissip F1 0.540
+wrote /kaggle/working/results/zs_chronos-bolt-small/metrics.json

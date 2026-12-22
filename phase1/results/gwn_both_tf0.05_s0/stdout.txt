@@ -1,0 +1,59 @@
+
+===== 2026-12-22 02:57:38 /usr/bin/python3 -m models.train --data_dir /kaggle/tmp/model_input --results_dir /kaggle/working/results --run_name gwn_both_tf0.05_s0 --model gwn --adj both --train_frac 0.05 --in_memory --num_workers 2 --max_epochs 40 --patience 6 --batch_size 8 --time_budget_min 30
+02:57:40 train_frac=0.05: train steps (0, 329) (chronological prefix)
+02:57:41 data T=9429 N=4577 F=12 split={'train': (0, 329), 'val': (6576, 7552), 'test': (7552, 9429)} time-of-day from times.npy; device=cuda
+02:57:41 model gwn adj=both params=388,413 in_dim=52 amp=True
+02:57:42 anchors train=314 val=961
+/kaggle/tmp/code/models/metrics.py:30: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return total, {"mae": float(l_mae), "red_mae": float(l_red), "bce": float(l_bce)}
+02:57:52   ep0 it0 loss 0.8037 mae 0.0615 bce 0.7207 (9s)
+02:58:43 epoch 0: train 0.2818 val 0.19063 best 0.19063 bad 0 | 60s, total 1.0 min
+02:58:43   ep1 it0 loss 0.1521 mae 0.0295 bce 0.1101 (1s)
+02:59:36 epoch 1: train 0.1255 val 0.16881 best 0.16881 bad 0 | 53s, total 1.9 min
+02:59:37   ep2 it0 loss 0.1176 mae 0.0262 bce 0.0835 (1s)
+03:00:31 epoch 2: train 0.1162 val 0.15719 best 0.15719 bad 0 | 55s, total 2.8 min
+03:00:32   ep3 it0 loss 0.1230 mae 0.0167 bce 0.0968 (1s)
+03:01:26 epoch 3: train 0.1064 val 0.16274 best 0.15719 bad 1 | 56s, total 3.7 min
+03:01:27   ep4 it0 loss 0.1094 mae 0.0205 bce 0.0789 (1s)
+03:02:23 epoch 4: train 0.1098 val 0.16392 best 0.15719 bad 2 | 56s, total 4.7 min
+03:02:23   ep5 it0 loss 0.1108 mae 0.0212 bce 0.0807 (1s)
+03:03:19 epoch 5: train 0.1044 val 0.15522 best 0.15522 bad 0 | 56s, total 5.6 min
+03:03:20   ep6 it0 loss 0.1048 mae 0.0131 bce 0.0839 (1s)
+03:04:16 epoch 6: train 0.1033 val 0.14913 best 0.14913 bad 0 | 57s, total 6.5 min
+03:04:16   ep7 it0 loss 0.1006 mae 0.0159 bce 0.0788 (1s)
+03:05:12 epoch 7: train 0.0991 val 0.14789 best 0.14789 bad 0 | 57s, total 7.5 min
+03:05:13   ep8 it0 loss 0.0983 mae 0.0151 bce 0.0769 (1s)
+03:06:09 epoch 8: train 0.0964 val 0.14609 best 0.14609 bad 0 | 57s, total 8.4 min
+03:06:10   ep9 it0 loss 0.0922 mae 0.0123 bce 0.0749 (1s)
+03:07:06 epoch 9: train 0.0960 val 0.15571 best 0.14609 bad 1 | 57s, total 9.4 min
+03:07:07   ep10 it0 loss 0.0880 mae 0.0105 bce 0.0715 (1s)
+03:08:03 epoch 10: train 0.0974 val 0.18328 best 0.14609 bad 2 | 57s, total 10.3 min
+03:08:04   ep11 it0 loss 0.1040 mae 0.0161 bce 0.0835 (1s)
+03:09:00 epoch 11: train 0.0947 val 0.15506 best 0.14609 bad 3 | 57s, total 11.3 min
+03:09:01   ep12 it0 loss 0.1191 mae 0.0153 bce 0.0976 (1s)
+03:09:57 epoch 12: train 0.0923 val 0.15064 best 0.14609 bad 4 | 57s, total 12.2 min
+03:09:58   ep13 it0 loss 0.0791 mae 0.0106 bce 0.0641 (1s)
+03:10:54 epoch 13: train 0.0928 val 0.16012 best 0.14609 bad 5 | 57s, total 13.2 min
+03:10:54   ep14 it0 loss 0.1042 mae 0.0155 bce 0.0813 (1s)
+03:11:51 epoch 14: train 0.0930 val 0.14370 best 0.14370 bad 0 | 57s, total 14.1 min
+03:11:52   ep15 it0 loss 0.0465 mae 0.0082 bce 0.0349 (1s)
+03:12:48 epoch 15: train 0.0938 val 0.15295 best 0.14370 bad 1 | 57s, total 15.1 min
+03:12:49   ep16 it0 loss 0.0655 mae 0.0109 bce 0.0487 (1s)
+03:13:45 epoch 16: train 0.0915 val 0.16019 best 0.14370 bad 2 | 57s, total 16.0 min
+03:13:46   ep17 it0 loss 0.0796 mae 0.0171 bce 0.0581 (1s)
+03:14:42 epoch 17: train 0.0918 val 0.14724 best 0.14370 bad 3 | 57s, total 17.0 min
+03:14:43   ep18 it0 loss 0.0933 mae 0.0133 bce 0.0745 (1s)
+03:15:39 epoch 18: train 0.0909 val 0.15318 best 0.14370 bad 4 | 57s, total 17.9 min
+03:15:39   ep19 it0 loss 0.0815 mae 0.0155 bce 0.0615 (1s)
+03:16:36 epoch 19: train 0.0879 val 0.15623 best 0.14370 bad 5 | 57s, total 18.9 min
+03:16:36   ep20 it0 loss 0.0691 mae 0.0123 bce 0.0507 (1s)
+03:17:33 epoch 20: train 0.0888 val 0.14837 best 0.14370 bad 6 | 57s, total 19.8 min
+03:17:33 training finished: epochs=21 best_val=0.14370
+03:17:33 predicting val (961) and test (1847) anchors
+03:19:06 val-tuned cuts [0.759765625, 0.75634765625, 0.7421875]
+[gwn_both_tf0.05_s0] thr=0.2 h=1: MAE 0.0142 RMSE 0.0409 F1 0.682 AUROC 0.975 AUPRC 0.729 | emerg F1 0.261 AUPRC 0.193 | persist F1 0.827 | dissip F1 0.418
+[gwn_both_tf0.05_s0] thr=0.2 h=2: MAE 0.0133 RMSE 0.0450 F1 0.649 AUROC 0.966 AUPRC 0.683 | emerg F1 0.256 AUPRC 0.193 | persist F1 0.806 | dissip F1 0.467
+[gwn_both_tf0.05_s0] thr=0.2 h=4: MAE 0.0190 RMSE 0.0498 F1 0.604 AUROC 0.951 AUPRC 0.623 | emerg F1 0.252 AUPRC 0.193 | persist F1 0.774 | dissip F1 0.489
+wrote /kaggle/working/results/gwn_both_tf0.05_s0/metrics.json
+03:20:21 done in 22.7 min -> /kaggle/working/results/gwn_both_tf0.05_s0

@@ -1,0 +1,133 @@
+
+===== 2026-12-22 01:22:24 /usr/bin/python3 -m models.train --data_dir /kaggle/tmp/model_input --results_dir /kaggle/working/results --run_name gwn_adaptive_s0 --model gwn --adj adaptive --in_memory --num_workers 2 --max_epochs 40 --patience 6 --batch_size 8 --time_budget_min 80
+01:22:26 data T=9429 N=4577 F=12 split={'train': (0, 6576), 'val': (6576, 7552), 'test': (7552, 9429)} time-of-day from times.npy; device=cuda
+01:22:27 model gwn adj=adaptive params=355,645 in_dim=52 amp=True
+01:22:28 anchors train=6408 val=961
+/kaggle/tmp/code/models/metrics.py:30: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return total, {"mae": float(l_mae), "red_mae": float(l_red), "bce": float(l_bce)}
+01:22:30   ep0 it0 loss 0.8571 mae 0.1250 bce 0.6903 (2s)
+01:23:21   ep0 it100 loss 0.1393 mae 0.0217 bce 0.1044 (53s)
+01:24:11   ep0 it200 loss 0.1827 mae 0.0346 bce 0.1393 (103s)
+01:25:01   ep0 it300 loss 0.1274 mae 0.0170 bce 0.1034 (153s)
+01:25:51   ep0 it400 loss 0.1074 mae 0.0188 bce 0.0818 (203s)
+01:26:42   ep0 it500 loss 0.1022 mae 0.0134 bce 0.0826 (253s)
+01:27:32   ep0 it600 loss 0.1701 mae 0.0191 bce 0.1430 (304s)
+01:28:22   ep0 it700 loss 0.0994 mae 0.0176 bce 0.0773 (354s)
+01:29:12   ep0 it800 loss 0.0802 mae 0.0136 bce 0.0617 (404s)
+01:29:35 epoch 0: train 0.1398 val 0.14247 best 0.14247 bad 0 | 427s, total 7.1 min
+01:29:36   ep1 it0 loss 0.1221 mae 0.0186 bce 0.0969 (1s)
+01:30:26   ep1 it100 loss 0.1095 mae 0.0132 bce 0.0893 (51s)
+01:31:16   ep1 it200 loss 0.1350 mae 0.0172 bce 0.1113 (101s)
+01:32:06   ep1 it300 loss 0.1047 mae 0.0116 bce 0.0867 (151s)
+01:32:56   ep1 it400 loss 0.1782 mae 0.0189 bce 0.1526 (201s)
+01:33:46   ep1 it500 loss 0.1217 mae 0.0149 bce 0.1005 (251s)
+01:34:36   ep1 it600 loss 0.1563 mae 0.0189 bce 0.1296 (301s)
+01:35:26   ep1 it700 loss 0.0893 mae 0.0134 bce 0.0726 (351s)
+01:36:16   ep1 it800 loss 0.1509 mae 0.0178 bce 0.1260 (400s)
+01:36:38 epoch 1: train 0.1195 val 0.13286 best 0.13286 bad 0 | 423s, total 14.2 min
+01:36:39   ep2 it0 loss 0.1938 mae 0.0200 bce 0.1654 (1s)
+01:37:29   ep2 it100 loss 0.0763 mae 0.0104 bce 0.0624 (51s)
+01:38:19   ep2 it200 loss 0.0840 mae 0.0126 bce 0.0656 (100s)
+01:39:09   ep2 it300 loss 0.1306 mae 0.0165 bce 0.1074 (150s)
+01:39:59   ep2 it400 loss 0.1096 mae 0.0111 bce 0.0924 (200s)
+01:40:48   ep2 it500 loss 0.0866 mae 0.0144 bce 0.0675 (250s)
+01:41:38   ep2 it600 loss 0.1498 mae 0.0141 bce 0.1291 (300s)
+01:42:28   ep2 it700 loss 0.1184 mae 0.0122 bce 0.1002 (349s)
+01:43:17   ep2 it800 loss 0.1090 mae 0.0148 bce 0.0889 (399s)
+01:43:40 epoch 2: train 0.1167 val 0.13489 best 0.13286 bad 1 | 421s, total 21.2 min
+01:43:40   ep3 it0 loss 0.1019 mae 0.0126 bce 0.0846 (1s)
+01:44:30   ep3 it100 loss 0.1223 mae 0.0127 bce 0.1045 (50s)
+01:45:19   ep3 it200 loss 0.0911 mae 0.0101 bce 0.0767 (100s)
+01:46:09   ep3 it300 loss 0.0817 mae 0.0098 bce 0.0675 (149s)
+01:46:58   ep3 it400 loss 0.1301 mae 0.0157 bce 0.1070 (198s)
+01:47:47   ep3 it500 loss 0.0762 mae 0.0095 bce 0.0632 (248s)
+01:48:36   ep3 it600 loss 0.1002 mae 0.0132 bce 0.0818 (297s)
+01:49:26   ep3 it700 loss 0.1127 mae 0.0138 bce 0.0932 (346s)
+01:50:15   ep3 it800 loss 0.1149 mae 0.0123 bce 0.0981 (395s)
+01:50:37 epoch 3: train 0.1151 val 0.12995 best 0.12995 bad 0 | 417s, total 28.1 min
+01:50:37   ep4 it0 loss 0.1282 mae 0.0140 bce 0.1085 (1s)
+01:51:27   ep4 it100 loss 0.1762 mae 0.0196 bce 0.1498 (50s)
+01:52:16   ep4 it200 loss 0.1313 mae 0.0144 bce 0.1117 (99s)
+01:53:05   ep4 it300 loss 0.0519 mae 0.0071 bce 0.0422 (148s)
+01:53:54   ep4 it400 loss 0.1118 mae 0.0149 bce 0.0923 (197s)
+01:54:43   ep4 it500 loss 0.1638 mae 0.0159 bce 0.1411 (246s)
+01:55:32   ep4 it600 loss 0.1419 mae 0.0133 bce 0.1226 (295s)
+01:56:20   ep4 it700 loss 0.1209 mae 0.0121 bce 0.1037 (343s)
+01:57:09   ep4 it800 loss 0.1081 mae 0.0124 bce 0.0911 (392s)
+01:57:31 epoch 4: train 0.1141 val 0.12686 best 0.12686 bad 0 | 414s, total 35.0 min
+01:57:32   ep5 it0 loss 0.1452 mae 0.0155 bce 0.1235 (1s)
+01:58:20   ep5 it100 loss 0.1662 mae 0.0174 bce 0.1424 (49s)
+01:59:09   ep5 it200 loss 0.1221 mae 0.0138 bce 0.1033 (98s)
+01:59:58   ep5 it300 loss 0.0977 mae 0.0114 bce 0.0815 (147s)
+02:00:46   ep5 it400 loss 0.1149 mae 0.0134 bce 0.0964 (195s)
+02:01:35   ep5 it500 loss 0.1285 mae 0.0141 bce 0.1089 (244s)
+02:02:23   ep5 it600 loss 0.1494 mae 0.0154 bce 0.1278 (292s)
+02:03:12   ep5 it700 loss 0.1432 mae 0.0151 bce 0.1216 (341s)
+02:04:00   ep5 it800 loss 0.1396 mae 0.0157 bce 0.1181 (389s)
+02:04:22 epoch 5: train 0.1134 val 0.12797 best 0.12686 bad 1 | 411s, total 41.9 min
+02:04:23   ep6 it0 loss 0.0883 mae 0.0112 bce 0.0730 (1s)
+02:05:11   ep6 it100 loss 0.1805 mae 0.0165 bce 0.1579 (49s)
+02:06:00   ep6 it200 loss 0.0457 mae 0.0058 bce 0.0373 (98s)
+02:06:48   ep6 it300 loss 0.0857 mae 0.0116 bce 0.0702 (146s)
+02:07:37   ep6 it400 loss 0.1746 mae 0.0167 bce 0.1503 (195s)
+02:08:25   ep6 it500 loss 0.0703 mae 0.0087 bce 0.0582 (243s)
+02:09:14   ep6 it600 loss 0.0507 mae 0.0069 bce 0.0407 (292s)
+02:10:02   ep6 it700 loss 0.1309 mae 0.0136 bce 0.1109 (340s)
+02:10:51   ep6 it800 loss 0.0950 mae 0.0115 bce 0.0797 (389s)
+02:11:13 epoch 6: train 0.1131 val 0.12859 best 0.12686 bad 2 | 410s, total 48.7 min
+02:11:13   ep7 it0 loss 0.1325 mae 0.0134 bce 0.1136 (1s)
+02:12:02   ep7 it100 loss 0.1401 mae 0.0159 bce 0.1179 (49s)
+02:12:50   ep7 it200 loss 0.0896 mae 0.0115 bce 0.0739 (98s)
+02:13:39   ep7 it300 loss 0.0891 mae 0.0112 bce 0.0734 (146s)
+02:14:27   ep7 it400 loss 0.0876 mae 0.0102 bce 0.0738 (194s)
+02:15:15   ep7 it500 loss 0.0706 mae 0.0104 bce 0.0570 (243s)
+02:16:04   ep7 it600 loss 0.0853 mae 0.0104 bce 0.0712 (291s)
+02:16:52   ep7 it700 loss 0.1972 mae 0.0195 bce 0.1702 (340s)
+02:17:40   ep7 it800 loss 0.1206 mae 0.0136 bce 0.1023 (388s)
+02:18:02 epoch 7: train 0.1126 val 0.12822 best 0.12686 bad 3 | 410s, total 55.6 min
+02:18:03   ep8 it0 loss 0.1227 mae 0.0144 bce 0.1034 (1s)
+02:18:51   ep8 it100 loss 0.0987 mae 0.0109 bce 0.0836 (49s)
+02:19:40   ep8 it200 loss 0.1003 mae 0.0116 bce 0.0846 (97s)
+02:20:28   ep8 it300 loss 0.0917 mae 0.0116 bce 0.0756 (146s)
+02:21:16   ep8 it400 loss 0.1401 mae 0.0140 bce 0.1206 (194s)
+02:22:05   ep8 it500 loss 0.1501 mae 0.0144 bce 0.1293 (242s)
+02:22:53   ep8 it600 loss 0.0924 mae 0.0103 bce 0.0775 (291s)
+02:23:41   ep8 it700 loss 0.1026 mae 0.0120 bce 0.0853 (339s)
+02:24:29   ep8 it800 loss 0.1189 mae 0.0137 bce 0.1007 (387s)
+02:24:51 epoch 8: train 0.1123 val 0.12742 best 0.12686 bad 4 | 409s, total 62.4 min
+02:24:52   ep9 it0 loss 0.1056 mae 0.0124 bce 0.0889 (1s)
+02:25:40   ep9 it100 loss 0.0956 mae 0.0120 bce 0.0793 (49s)
+02:26:29   ep9 it200 loss 0.1129 mae 0.0111 bce 0.0974 (97s)
+02:27:17   ep9 it300 loss 0.0977 mae 0.0127 bce 0.0803 (146s)
+02:28:05   ep9 it400 loss 0.1674 mae 0.0166 bce 0.1447 (194s)
+02:28:54   ep9 it500 loss 0.1084 mae 0.0125 bce 0.0913 (243s)
+02:29:42   ep9 it600 loss 0.0820 mae 0.0107 bce 0.0678 (291s)
+02:30:30   ep9 it700 loss 0.1471 mae 0.0174 bce 0.1227 (339s)
+02:31:18   ep9 it800 loss 0.1198 mae 0.0134 bce 0.1009 (387s)
+02:31:40 epoch 9: train 0.1121 val 0.12610 best 0.12610 bad 0 | 409s, total 69.2 min
+02:31:41   ep10 it0 loss 0.1049 mae 0.0108 bce 0.0895 (1s)
+02:32:29   ep10 it100 loss 0.1040 mae 0.0125 bce 0.0865 (49s)
+02:33:17   ep10 it200 loss 0.1515 mae 0.0153 bce 0.1297 (97s)
+02:34:05   ep10 it300 loss 0.1194 mae 0.0121 bce 0.1023 (145s)
+02:34:54   ep10 it400 loss 0.0569 mae 0.0074 bce 0.0468 (193s)
+02:35:42   ep10 it500 loss 0.0711 mae 0.0085 bce 0.0592 (242s)
+02:36:30   ep10 it600 loss 0.1608 mae 0.0162 bce 0.1385 (290s)
+02:37:18   ep10 it700 loss 0.1492 mae 0.0153 bce 0.1279 (338s)
+02:38:06   ep10 it800 loss 0.1000 mae 0.0105 bce 0.0851 (386s)
+02:38:28 epoch 10: train 0.1116 val 0.12555 best 0.12555 bad 0 | 408s, total 76.0 min
+02:38:29   ep11 it0 loss 0.0764 mae 0.0096 bce 0.0634 (1s)
+02:39:17   ep11 it100 loss 0.1904 mae 0.0192 bce 0.1646 (49s)
+02:40:05   ep11 it200 loss 0.0740 mae 0.0094 bce 0.0612 (97s)
+02:40:53   ep11 it300 loss 0.1215 mae 0.0126 bce 0.1040 (145s)
+02:41:41   ep11 it400 loss 0.1072 mae 0.0119 bce 0.0909 (193s)
+02:42:29   time budget reached inside epoch
+02:42:50 epoch 11: train 0.1109 val 0.12580 best 0.12555 bad 1 | 262s, total 80.4 min
+02:42:50 training finished: epochs=12 best_val=0.12555
+02:42:50 predicting val (961) and test (1847) anchors
+02:43:56 val-tuned cuts [0.76904296875, 0.72998046875, 0.685546875]
+[gwn_adaptive_s0] thr=0.2 h=1: MAE 0.0108 RMSE 0.0406 F1 0.725 AUROC 0.984 AUPRC 0.782 | emerg F1 0.255 AUPRC 0.263 | persist F1 0.848 | dissip F1 0.382
+[gwn_adaptive_s0] thr=0.2 h=2: MAE 0.0123 RMSE 0.0445 F1 0.688 AUROC 0.978 AUPRC 0.737 | emerg F1 0.268 AUPRC 0.261 | persist F1 0.825 | dissip F1 0.419
+[gwn_adaptive_s0] thr=0.2 h=4: MAE 0.0166 RMSE 0.0492 F1 0.643 AUROC 0.968 AUPRC 0.679 | emerg F1 0.277 AUPRC 0.261 | persist F1 0.795 | dissip F1 0.487
+wrote /kaggle/working/results/gwn_adaptive_s0/metrics.json
+02:45:02 done in 82.6 min -> /kaggle/working/results/gwn_adaptive_s0

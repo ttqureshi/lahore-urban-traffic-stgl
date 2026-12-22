@@ -1,0 +1,2 @@
+00:47:52 zs_chronos-bolt-small: val anchors 961, test anchors 1847
+00:47:53 val-tuned cuts [0.315185546875, 0.326904296875, 0.3310546875]

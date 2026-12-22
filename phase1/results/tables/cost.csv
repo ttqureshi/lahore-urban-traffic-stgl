@@ -1,0 +1,16 @@
+config,n_seeds,n_params,epochs,train_minutes,label
+persistence,1,,,,Persistence
+hist_avg,1,,,,Historical avg.
+gwn_none,1,247721.0,16.0,43.517640149593355,"GWN, no graph"
+gwn_map,1,280489.0,17.0,80.30493827660878,"GWN, road graph"
+gwn_adaptive,1,355645.0,12.0,80.35954645077388,"GWN, adaptive graph"
+gwn_both,1,388413.0,9.0,80.50607417821884,"GWN, road + adaptive"
+dcrnn,1,422403.0,6.0,80.92497683763504,DCRNN
+stgcn,1,37289.0,37.0,47.817553015549976,STGCN
+zs_chronos-bolt-small,1,0.0,,,Chronos-Bolt zero-shot
+zs_chronos2_univariate,1,0.0,,,Chronos-2 zero-shot
+zs_chronos2_group,1,0.0,,,"Chronos-2 zero-shot, grouped"
+fm_mlp,2,259663.0,19.5,6.850069852670034,Chronos + MLP (no graph)
+fm_gat_map,2,261967.0,26.5,16.627203692992527,"Chronos + GAT, road graph"
+fm_gat_learned,1,234975.0,16.0,15.034275245666503,"Chronos + GAT, learned graph"
+fm_gat_both,1,435423.0,27.0,35.97768233219782,"Chronos + GAT, road + learned"

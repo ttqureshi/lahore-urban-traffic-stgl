@@ -1,0 +1,12 @@
+
+===== 2026-12-21 21:53:29 /usr/bin/python3 -m models.train --data_dir /kaggle/tmp/model_input --results_dir /kaggle/working/results --run_name hist_avg_tf0.1 --model hist_avg --train_frac 0.1 --num_workers 0
+21:53:31 train_frac=0.1: train steps (0, 658) (chronological prefix)
+21:53:31 data T=9429 N=4577 F=12 split={'train': (0, 658), 'val': (6576, 7552), 'test': (7552, 9429)} time-of-day from times.npy; device=cpu
+21:53:32 hist_avg table built from train; time bins from times.npy
+21:53:32 predicting val (961) and test (1847) anchors
+21:53:34 val-tuned cuts [0.187255859375, 0.187255859375, 0.187255859375]
+[hist_avg_tf0.1] thr=0.2 h=1: MAE 0.0190 RMSE 0.0613 F1 0.461 AUROC 0.722 AUPRC 0.324 | emerg F1 0.178 AUPRC 0.054 | persist F1 0.637 | dissip F1 0.521
+[hist_avg_tf0.1] thr=0.2 h=2: MAE 0.0190 RMSE 0.0613 F1 0.461 AUROC 0.722 AUPRC 0.324 | emerg F1 0.196 AUPRC 0.064 | persist F1 0.646 | dissip F1 0.577
+[hist_avg_tf0.1] thr=0.2 h=4: MAE 0.0190 RMSE 0.0613 F1 0.461 AUROC 0.722 AUPRC 0.324 | emerg F1 0.226 AUPRC 0.083 | persist F1 0.654 | dissip F1 0.639
+wrote /kaggle/working/results/hist_avg_tf0.1/metrics.json
+21:54:07 done in 0.6 min -> /kaggle/working/results/hist_avg_tf0.1

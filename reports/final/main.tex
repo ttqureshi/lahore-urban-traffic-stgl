@@ -1,0 +1,549 @@
+\documentclass[conference]{IEEEtran}
+% Final report, AI651. IEEE two-column conference format (7 pages of main text; references and appendices extra).
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------------------
+% Draft markers. \tbd{0.798} prints a PROVISIONAL number in red; it must be
+% replaced by the final value from phase1/results/RESULTS_FOR_REPORT.md.
+% \todo{...} marks text that still needs work. Set \drafttrue -> \draftfalse
+% at the end to check that nothing red is left (they then print in black).
+% ---------------------------------------------------------------------------
+\newif\ifdraft \draftfalse
+\ifdraft
+  \newcommand{\tbd}[1]{\textcolor{red}{#1}}
+  \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\else
+  \newcommand{\tbd}[1]{#1}
+  \newcommand{\todo}[1]{}
+\fi
+% Figure that may not exist yet: draws a framed placeholder instead of failing.
+\newcommand{\maybefig}[3]{\IfFileExists{#2}{\includegraphics[#1]{#2}}{\fbox{\parbox[c][#3][c]{0.92\linewidth}{\centering\footnotesize\textcolor{red}{figure pending: \texttt{\detokenize{#2}}}}}}}
+
+\newcommand{\fobs}{f^{\mathrm{obs}}}
+\newcommand{\fmod}{f^{\mathrm{mod}}}
+\newcommand{\fhvy}{f^{\mathrm{hvy}}}
+\newcommand{\fsev}{f^{\mathrm{sev}}}
+\newcommand{\repo}{\url{https://github.com/ttqureshi/lahore-urban-traffic-stgl}}
+
+\begin{document}
+
+\title{Lahore Urban Traffic: A Road-Segment Graph Dataset from Map Imagery for Spatiotemporal Congestion Learning}
+
+\author{%
+\IEEEauthorblockN{Muhammad Tayyab Tahir Qureshi}
+\IEEEauthorblockA{Roll no.\ 25280024\\MS Artificial Intelligence}
+\and
+\IEEEauthorblockN{Rifa Salman}
+\IEEEauthorblockA{Roll no.\ 25280059\\MS Artificial Intelligence}
+\and
+\IEEEauthorblockN{Muhammad Ahmad}
+\IEEEauthorblockA{Roll no.\ 25280065\\MS Artificial Intelligence}
+}
+
+\maketitle
+
+\begin{abstract}
+Lahore has about 13 million people but no open, road-level traffic data. We built one from 9,476 Google Maps screenshots with the traffic layer on, taken about every 16 minutes from 11 June to 14 October 2025. We cut the city's main roads into 4,577 one-direction segments, the nodes of a graph with 8,031 ``can drive into'' edges. For each screenshot and segment we measure how much of the road is drawn green, orange, red and dark red; road we cannot see stays unknown. From the last 12 screenshots, models forecast each segment's congestion score and whether it will be congested (at least 20\% of its seen length red) 16, 32 and 64 minutes ahead, and we score jams starting, lasting and clearing. Our main model keeps a pretrained time-series foundation model, Chronos-Bolt, frozen and trains a small graph attention (GATv2) adapter on top. On a 22-day test set it has the best AUPRC for ``congested'' (0.798 at 16 min, 0.726 at 64 min), against 0.617 and 0.466 for repeating the current state and at most 0.789 and 0.698 for Graph WaveNet, DCRNN and STGCN. The road graph adds little: the same adapter without a graph scores 0.795 and 0.722, and does better when training data is cut. Predicting that a free road will jam stays hard (best F1 0.29 at 16 min, 0.35 at 64 min), and a time-of-day average is best at predicting jams that clear. In a side study, traffic did not help forecast PM2.5. Code: \repo.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Graph neural networks for traffic are built and compared on a few benchmarks, such as METR-LA and PEMS~\cite{li2018dcrnn,chen2001pems,liu2023largest}. These come from loop detectors buried in Californian freeways. Lahore has no such sensors in the open, and cities in poorer countries differ in road layout and in how traffic moves~\cite{akbar2023fast}. So it is not clear how these models do there, or whether they can be trained at all.
+
+One public signal does exist: the coloured traffic layer of Google Maps. Our course TA, Aleem Shakeel, gave us an archive of screenshots of this layer over Lahore. In the mid-project report we turned it into a graph dataset. In this final report we use it to forecast congestion.
+
+The second motivation is that our data is small. We have 80 days for training, from one city and one season. Graph models such as DCRNN and Graph WaveNet learn everything from scratch. Time-series foundation models such as Chronos~\cite{ansari2024chronos} were pretrained on very large and varied collections of series and can forecast a new series with no training. But they look at one road at a time. We ask whether a frozen foundation model, plus a small trained part that lets roads exchange information over the road graph, beats models trained from scratch.
+
+\textbf{Objectives.}
+(i)~Build a documented graph dataset of congestion on Lahore's road segments from the screenshots.
+(ii)~Forecast congestion 16, 32 and 64 minutes ahead on every segment, and test how well models predict jams that start, last and clear.
+(iii)~Test whether knowing which roads connect helps, using matched models with and without a graph.
+(iv)~As a side study, check whether congestion is related to PM2.5 (fine dust in the air) measured by nearby sensors.
+
+\textbf{Scope.} The labels are colours drawn by Google, not measured speeds, so we make no claims in km/h. Data covers one city from June to October 2025. All links between roads, and between traffic and PM2.5, are associations, not proven causes.
+
+%=====================================================================
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Traffic forecasting on graphs.}
+DCRNN treats traffic as diffusion on a directed road graph inside a recurrent encoder--decoder~\cite{li2018dcrnn}. STGCN stacks temporal convolutions and graph convolutions~\cite{yu2018stgcn}. Graph WaveNet uses dilated temporal convolutions and adds an adjacency matrix learned from data, so that the model can find links that are not on the map~\cite{wu2019graphwavenet}. AGCRN and MTGNN also learn the graph~\cite{bai2020agcrn,wu2020mtgnn}. ASTGCN and GMAN add attention over space and time~\cite{guo2019astgcn,zheng2020gman}, and STAEformer and PDFormer are transformer models~\cite{liu2023staeformer,jiang2023pdformer}. A simple model with node and time embeddings, STID, is often hard to beat~\cite{shao2022stid}. Graph attention networks (GAT) weight each neighbour by a learned score~\cite{velickovic2018gat}. GATv2 changes the order of two operations so that the ranking of neighbours can depend on the node that is listening~\cite{brody2022gatv2}.
+
+\textbf{Data.}
+Almost all of this work uses loop-detector data from the US (METR-LA, PEMS~\cite{chen2001pems}, LargeST~\cite{liu2023largest}) or vehicle GPS data from Europe and North America (Traffic4cast~\cite{kreil2020traffic4cast,neun2023traffic4cast}). Google's traffic layer has been recorded for Dhaka~\cite{pramanik2020dhaka} and for single junctions~\cite{seong2025ptc}, but over small areas and without a released road graph.
+
+\textbf{Time-series foundation models.}
+Chronos turns scaled values into tokens and trains a T5 language model on many public and synthetic series~\cite{ansari2024chronos}. Chronos-Bolt, its faster version, reads patches of 16 steps and outputs nine quantiles for many future steps at once~\cite{chronosbolt2024card}. Chronos-2 adds ``group attention'' so that several related series can look at each other~\cite{ansari2025chronos2}. TimesFM, Moirai, Lag-Llama, Timer and MOMENT are other pretrained forecasters~\cite{das2024timesfm,woo2024moirai,rasul2023lagllama,liu2024timer,goswami2024moment}; Liang et al.\ survey the area~\cite{liang2024fmsurvey}. Most of them forecast each series alone.
+
+\textbf{Adapting pretrained models.}
+A common recipe is to freeze a large pretrained model and train a small extra module, an \emph{adapter}~\cite{houlsby2019adapters}. For time series, a frozen GPT-2 with a few trained layers works well~\cite{zhou2023onefitsall}. For traffic, ST-LLM partly freezes a language model and feeds it space--time tokens~\cite{liu2024stllm}, and UniST and OpenCity pretrain their own spatio-temporal models on many cities~\cite{yuan2024unist,li2024opencity}. We found no study that puts a small graph adapter on a frozen \emph{time-series} foundation model and compares it, at the same size, with a no-graph adapter.
+
+\textbf{Congestion events and air quality.}
+Most traffic papers report average error on speed. Fewer predict congestion events~\cite{jin2023stgnpp,kumar2021congestion}, and when events are rare, precision--recall scores are more telling than ROC scores~\cite{saito2015prc}. Traffic is a known source of urban air pollution~\cite{hei2010traffic}; in Lahore, vehicle exhaust and road dust are among the main PM2.5 sources~\cite{lodhi2009lahore}. Low-cost sensors now give dense PM2.5 data in South Asia but read high in humid air~\cite{shabbir2025lowcost,dasgupta2020dhaka}.
+
+\textbf{Gap.}
+(a) There is no labelled, road-level traffic graph for Lahore, and none built from map colours with honest handling of road that cannot be seen.
+(b) It is not known whether a frozen time-series foundation model with a small graph adapter beats spatiotemporal GNNs trained from scratch, especially with little data.
+(c) Few studies score the moments that matter to drivers, when jams start and clear, instead of only the average error.
+
+%=====================================================================
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Data and road graph}
+\label{sec:data}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth,trim=0 103 0 0,clip]{figures/fig1_pipeline.pdf}
+  \caption{From screenshot to labels (2025-06-11 19:52, central Lahore). (a)~Google traffic layer. (b)~Colour class of the pixels along each drawn traffic line. (c)~Congestion score $s$ per segment (\cref{eq:score}); grey segments are unknown.}
+  \label{fig:pipeline}
+\end{figure}
+
+\textbf{Screenshots.}
+The archive holds 9,476 PNG images of Lahore from 2025-06-11 to 2025-10-14 (113 days), one about every 16 minutes. Each is $6800\times7600$ pixels (about 4\,m per pixel, $28\times31$\,km), 262\,GB in total. There are no images for 13 days (2025-07-10, 08-02 to 08-12 and 08-17). We drop 47 screenshots that are blank or fully grey, which leaves $T=9{,}429$ time steps. The gaps between steps are not exactly equal, so we keep the real timestamps.
+
+\textbf{Road graph.}
+We downloaded Lahore's OpenStreetMap roads with OSMnx~\cite{boeing2017osmnx} and kept the main classes (motorway to tertiary). We kept a road piece only if Google draws a traffic line on at least half its length. We then cut the roads into segments of 200--1000\,m (median 446\,m), one per direction of travel. Colour belongs to a road, not a junction, so each segment is a \emph{node}. A directed edge $A\to B$ means a car can drive from segment $A$ straight into segment $B$ (U-turns excluded). This is a line graph of the road network (\cref{fig:graph}). It has $N=4{,}577$ nodes, 8,031 edges and 1,938\,km of road, and it is the same for every screenshot.
+
+\textbf{Reading the colours.}
+For every screenshot and segment we follow the segment's line about every pixel and classify the colour (in HSV space) as green (free), orange (moderate), red (heavy) or dark red (severe). Google loads the map in tiles; some fail and show as grey squares. Road under a failed tile, off the image or with no drawn line is \emph{unknown}, never free. Pakistan drives on the left, so where Google draws two lines on a two-way road each direction reads its own left-hand line. The extraction gives 43.4\,M (screenshot, segment) rows and, with positions, 117.5\,M coloured stretches.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\columnwidth]{figures/fig3_line_graph_schematic.pdf}
+  \caption{Roads become a graph (one junction). (a)~Each road gives one segment per direction (A--F). (b)~Each segment is a node; an arrow means a car can drive from one segment straight into the next. U-turns (e.g.\ A$\to$B) are not edges. Our full graph has 4,577 nodes and 8,031 edges.}
+  \label{fig:graph}
+\end{figure}
+
+\subsection{Features, labels and missing values}
+\label{sec:labels}
+
+For segment $i$ at step $t$ we store the share of the \emph{full} length that we saw, $\fobs_{it}$, and the shares drawn orange, red and dark red, $\fmod_{it}$, $\fhvy_{it}$, $\fsev_{it}$. The free share is what is left of the seen part. From these we compute two numbers:
+\begin{align}
+  s_{it} &= \frac{\fmod_{it}+2\fhvy_{it}+3\fsev_{it}}{3\,\fobs_{it}}, &
+  r_{it} &= \frac{\fhvy_{it}+\fsev_{it}}{\fobs_{it}}. \label{eq:score}
+\end{align}
+The congestion score $s\in[0,1]$ is 0 when all seen road is green and 1 when it is all dark red. The red share $r$ is the part of the seen road that is red or dark red. Both are defined only when $\fobs_{it}\ge0.5$; otherwise the cell is masked. A segment is \emph{congested} when $c_{it}=\mathbb{1}[r_{it}\ge0.2]$. Example: segment~1 (Wellington Mall, 208.7\,m) on 2025-06-11 at 14:11 is fully seen, 10.1\% orange, 14.6\% red and 20.1\% dark red, so $s=0.33$, $r=0.35$ and it counts as congested.
+
+We also use five \emph{position} features from the coloured stretches: the red share of the last quarter of the segment (at the junction it drives into) and of the first quarter, where the red begins and ends along the segment, and the number of separate red stretches. A queue at the junction end and a queue at the entrance mean different things for what happens next. Together with $\fobs$, the four colour shares, $s$ and $r$, this gives 12 features per node and step, stored as an array $X\in\mathbb{R}^{9429\times4577\times12}$. We add hourly weather from Open-Meteo~\cite{zippenfenig2023openmeteo} (six variables from the nearest of 32 grid cells), time of day and day of week, and 12 fixed road attributes (length, road class, one-way, bridge, tunnel and others).
+
+\textbf{Missing values.} 93.1\% of cells are seen. Targets are never filled: every loss and metric uses only cells with mask true. On the input side only, we standardise with training statistics, set unknown values to 0, and add a flag per feature that says whether the value was real, so a model can tell ``0'' from ``unknown''.
+
+\textbf{How rare are jams?} Only 2.05\% of seen cells are congested. From one step to the next, a free segment turns congested 0.62\% of the time, and a congested one stays congested 70.3\% of the time.
+
+\subsection{Task, split and metrics}
+\label{sec:task}
+
+From the last $P=12$ steps (about 3 hours) a model predicts, for every segment and for $h\in\{1,2,4\}$ steps ahead (about 16, 32 and 64 minutes): the score $s_{i,t+h}$ (regression) and the probability that the segment is congested (classification). A window may not cross a gap of more than 45 minutes in the image series.
+
+We split by day in time order. Training is 2025-06-11 to 09-11 (80 days, steps 0--6575), validation 09-12 to 09-22 (11 days, steps 6576--7551) and test 09-23 to 10-14 (22 days, steps 7552--9428, 1,847 test anchors). The test period comes after the monsoon, while training covers the hot season and the monsoon. The test set is also a little more congested: 2.51\% of seen test cells, against 2.05\% overall.
+
+For the score we report MAE. For ``congested'' we report AUPRC (area under the precision--recall curve), which does not need a decision cut and suits rare positives, and F1 at a cut chosen on validation. We also split the test cells by the state \emph{now}. \emph{Emergence}: a free segment becomes congested. \emph{Persistence}: a congested segment stays congested. \emph{Dissipation}: a congested segment clears. At 64 minutes the test set has 75,531 emergences among 7.38\,M free cells (1.0\%), and 74,766 dissipations among 188,874 congested cells (39.6\%). We report F1 for each transition.
+
+\subsection{Baselines and graph models}
+\label{sec:baselines}
+
+\textbf{Persistence} repeats the last seen value of each segment. It cannot predict any change, so its emergence and dissipation F1 are 0 by construction. \textbf{Historical average} predicts the training-set mean for the same segment, 15-minute slot of the day and weekday or weekend.
+
+\textbf{Graph WaveNet (GWN)}~\cite{wu2019graphwavenet}. We re-implemented it following the official code: gated dilated temporal convolutions with diffusion graph convolutions. We use the road graph as forward and backward transition matrices, $P_f=D_{\text{out}}^{-1}A$ and $P_b=D_{\text{in}}^{-1}A^\top$. We run four graph settings: \emph{none} (no message passing, time only), \emph{road map}, \emph{adaptive} (a learned matrix $\mathrm{softmax}(\mathrm{ReLU}(E_1E_2))$ only) and \emph{both}.
+\textbf{DCRNN}~\cite{li2018dcrnn}: GRU cells whose matrix products are two-step diffusion convolutions over $P_f$ and $P_b$, in an encoder--decoder.
+\textbf{STGCN}~\cite{yu2018stgcn}: two blocks of gated temporal convolution, graph convolution, gated temporal convolution. Our graph convolution is a one-hop forward and backward step over the road graph, not the Chebyshev version of the paper.
+
+All three take 52 input channels per node and step (the 12 features, 12 ``is real'' flags, the mask, time, weather, the time gap, the fixed attributes and the last seen $s$ and $r$). They are trained with masked MAE on $s$, plus $0.5\times$ masked MAE on $r$, plus a weighted binary cross-entropy for ``congested'' (positive weight 5). Each run had at most 40 epochs (patience 6) and an 80-minute training budget on one Kaggle T4 GPU. GWN with no graph and STGCN stopped early on their own. GWN with a graph and DCRNN hit the time limit after 6 to 17 epochs (\cref{tab:cost} in the Appendix), so they may be under-trained.
+
+\textbf{Zero-shot foundation models.} Chronos-Bolt-small reads the last 96 steps of each segment's $s$ and of its $r$ and returns nine quantiles; the median is the forecast and the probability of $r\ge0.2$ is read from the quantiles. Chronos-2~\cite{ansari2025chronos2} is run on each series alone (\emph{univariate}) and \emph{grouped}: we order segments by a walk over the road graph and cut them into groups of 64 nearby segments, so that group attention can mix neighbours. Chronos-2 is slow, so it is scored on every 4th test anchor.
+
+\subsection{Main method: frozen Chronos-Bolt with a graph adapter}
+\label{sec:adapter}
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=2mm]},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt},
+  frozen/.style={box, fill=violet!12, draw=violet!70},
+  train/.style={box, fill=orange!15, draw=orange!80!black},
+  data/.style={box, fill=gray!8, draw=gray!70},
+  lab/.style={font=\scriptsize, text=black!65, align=center}]
+  \node[data, text width=27mm, minimum height=10mm] (hist) at (0,0.75) {last 96 steps of $s_i$ and $r_i$\\ (NaN = unknown)};
+  \node[data, text width=27mm, minimum height=10mm] (now)  at (0,-0.95) {features at step $t$: traffic, flags, mask, time, weather, road};
+  \node[frozen, text width=22mm, minimum height=10mm] (bolt) at (3.35,0.75) {Chronos-Bolt-small\\ \textbf{frozen}, 48\,M};
+  \node[frozen, text width=26mm, minimum height=8mm] (rep) at (6.55,1.25) {encoder vectors $\to$ PCA\\ (train only): 128};
+  \node[frozen, text width=26mm, minimum height=8mm] (q)   at (6.55,0.25) {quantiles 0.1/0.5/0.9\\ at $t{+}1,2,4$: 20};
+  \node[train,  text width=26mm, minimum height=8mm] (mlp) at (6.55,-0.95) {MLP $\to$ 64};
+  \node[train,  text width=17mm, minimum height=30mm] (fuse) at (9.45,0.15) {fuse\\[2pt] $h_i\in\mathbb{R}^{128}$};
+  \node[train,  text width=30mm, minimum height=30mm] (gat) at (12.25,0.15) {3 relational GATv2 layers\\[2pt] \emph{down}: roads I drive into\\ \emph{up}: roads that feed me\\ (\emph{learned}: kNN, optional)\\[2pt] residual + LayerNorm};
+  \node[train,  text width=29mm, minimum height=30mm] (heads) at (15.75,0.15) {heads, per horizon $h$:\\[2pt] $\hat s=\tilde s+\delta$,\ \ $\hat r=\tilde r+\delta^{r}$\\ ($\tilde s,\tilde r$: Chronos median)\\[2pt] $P(\text{congested})$ from one of 3 heads, by state now};
+  \draw[->] (hist) -- (bolt);
+  \draw[->] (bolt.east) -- ++(2.5mm,0) |- (rep.west);
+  \draw[->] (bolt.east) -- ++(2.5mm,0) |- (q.west);
+  \draw[->] (now) -- (mlp);
+  \draw[->] (rep.east) -- (fuse.west |- rep.east);
+  \draw[->] (q.east) -- (fuse.west |- q.east);
+  \draw[->] (mlp.east) -- (fuse.west |- mlp.east);
+  \draw[->] (fuse) -- (gat);
+  \draw[->] (gat) -- (heads);
+  \node[lab, above=1pt of bolt] {run once, outputs cached};
+  \node[lab, above=1pt of gat] {trained: 261,967 weights};
+\end{tikzpicture}}
+\caption{Our main model. Chronos-Bolt runs once per segment and step on the segment's own history; its encoder vectors and quantile forecasts are cached. A small adapter (orange) fuses them with the current features, lets segments exchange messages over the road graph with GATv2, and corrects the Chronos forecast. The no-graph control replaces each GATv2 layer with a per-node MLP of the same size.}
+\label{fig:arch}
+\end{figure*}
+
+\Cref{fig:arch} shows the model. The idea is to split the work: Chronos-Bolt handles \emph{time} for each road on its own, and a small adapter handles \emph{space}.
+
+\textbf{Stage 1: run Chronos-Bolt once and cache it.} For every anchor step $t$ and segment $i$, the frozen Chronos-Bolt-small reads the last $L=96$ steps (about one day) of $s_i$ and of $r_i$. Unknown values are passed as NaN, which Chronos-Bolt masks itself. We keep two outputs. The first is its forecast: quantiles 0.1, 0.5 and 0.9 at $t+1,2,4$ for both series. The second is its internal ``summary'' of the history: the mean of the encoder's patch vectors and its final summary token, each reduced from 512 to 64 numbers by PCA. The PCA is fitted on training steps only. The cache covers every 2nd training anchor and all validation and test anchors (about 6,000 steps, 10\,GB in fp16).
+
+\textbf{Stage 2: fuse.} For each segment, the 128 cached numbers, the 20 forecast numbers (quantiles plus two flags for how much history Chronos saw) and a small MLP of the current features are joined and mapped to one vector $h_i\in\mathbb{R}^{128}$. The current features are the 48 numbers of step $t$ only: the 12 traffic features, their 12 ``is real'' flags, the mask, 4 time features, the time gap, 12 fixed road attributes and 6 weather values. The weather values are those of the hour containing step $t$ in the segment's nearest Open-Meteo cell (precipitation, rain, temperature, relative humidity, wind speed and cloud cover), standardised with training statistics. Chronos itself never sees weather, where the red is on the road, the road type or the clock.
+
+\textbf{Stage 3: let neighbouring roads talk.} Three GATv2 layers~\cite{brody2022gatv2} pass messages over the road graph. Each layer has two relations with separate weights. In \emph{down}, a segment hears the segments it drives into (``there is a queue ahead''). In \emph{up}, it hears the segments that feed it. For neighbour $j$ of segment $i$, with edge feature $d_{ij}$ (the standardised mean length of the two segments),
+\begin{equation}
+\begin{aligned}
+  e_{ij}&=\mathbf{a}^{\top}\mathrm{LeakyReLU}\big(W_r h_i+W_l h_j+W_e d_{ij}\big),\\
+  \alpha_{ij}&=\exp(e_{ij})\Big/\textstyle\sum_{k\in\mathcal{N}(i)}\exp(e_{ik}),
+\end{aligned}
+\end{equation}
+and the message is $\sum_j\alpha_{ij}W_lh_j$, with 4 heads. Because $h_i$ enters before the nonlinearity, a free road and a jammed road can rank the same neighbours differently. The messages of both relations are summed and added to $h_i$ (residual), followed by LayerNorm; 10\% of edges are dropped at random during training. An optional third relation, \emph{learned}, links each segment to the 8 segments whose learned 16-number embeddings are most similar. It is rebuilt every epoch.
+
+\textbf{Stage 4: heads.} The score head does not start from scratch: it outputs Chronos's median plus a learned correction, $\hat s_{i,t+h}=\mathrm{clip}(\tilde s_{i,t+h}+\delta_{i,h})$, with the correction initialised at zero. So before training the model \emph{is} Chronos zero-shot. The ``congested'' head has three versions, picked by the segment's state now: free (learns emergence), congested (learns persistence) and unknown. This keeps the rare question ``will this free road jam?'' from being swamped by ``copy the current state''.
+
+\textbf{Loss and training.} Masked MAE on $s$, plus $0.5\times$ masked MAE on $r$, plus a focal loss~\cite{lin2017focal} ($\gamma=2$, positive weight $\sqrt{(1-\pi)/\pi}\approx7$ for positive rate $\pi$) for ``congested''. AdamW, learning rate $10^{-3}$, batch of 8 time steps (each the full graph), up to 30 epochs with early stopping on the validation loss. Chronos is not run during training, so a full run takes 7 to 36 minutes on a T4 (90-minute cap). The road-graph adapter has 261,967 trainable weights, about 0.5\% of the frozen model.
+
+\textbf{No-graph control.} To test whether the graph helps, the \emph{MLP adapter} replaces every GATv2 relation with a two-layer MLP on the segment's own vector. Inputs, layers, heads, loss and size stay the same, so the only difference is message passing.
+
+\subsection{Experiments}
+\label{sec:experiments}
+
+\textbf{Main comparison}: all models above on the same test anchors, scored by one shared script.
+\textbf{Graph ablations}: GWN with no graph, road map, adaptive and both; the adapter with GAT vs MLP, and with graph = map, learned and both.
+\textbf{Input ablations}: the adapter without position features, without weather, and without the Chronos encoder vectors (forecast numbers only); GWN without position features.
+\textbf{Little data}: training on the first 5, 10, 25 and 100\% of the training period (for the adapter, 159, 309, 802 and 3,204 cached training anchors). For the adapter only the training anchors and labels are cut; the PCA and the input normalisation still use all training inputs, which helps the adapter a little. For GWN, DCRNN and the historical average everything comes from the shortened period. These graph runs had a 30-minute budget.
+Chronos + GAT (road) and Chronos + MLP were run with two seeds; we report the mean (seed spread at most 0.0015 AUPRC). Every other configuration is one run with seed 0.
+
+\textbf{PM2.5 side study.} Hourly PM2.5 comes from OpenAQ~\cite{openaq}. Of 22 low-cost sensors in Lahore, 7 have enough data (all AirGradient units). For each sensor we average the traffic of the segments within 1.5\,km (its \emph{zone}); we never copy a sensor's value onto single roads. \emph{E8b} asks two questions. Does recent zone traffic help Chronos-2 forecast PM2.5 1, 3 and 6 hours ahead (past-only covariates, rolling origins every 3 hours on the validation and test days)? And within a sensor, is PM2.5 linked to traffic 1--3 hours earlier, in a panel regression with weather controls, hour and sensor fixed effects, with or without date fixed effects (standard errors clustered by date)? \emph{E8c} compares the 7 areas: do zones with more congestion have higher average PM2.5?
+
+%=====================================================================
+\section{Results}
+\label{sec:results}
+
+We rank models by AUPRC. MAE is less useful here: most cells are green and stay green, so all models get very small MAE, and the MAE of some models does not even grow with the horizon (GWN with no graph: 0.0123 at 16 minutes but 0.0122 at 32), which suggests their regression heads are noisy.
+
+\begin{table*}[t]
+\centering
+\caption{Main comparison on the test set (22 days, 2025-09-23 to 10-14, 1,847 anchors, 4,577 segments). MAE of the congestion score $s$; F1 (cut tuned on validation) and AUPRC for ``congested'' ($r\ge0.2$, 2.51\% of test cells). Chronos + MLP and Chronos + GAT (road): mean $\pm$ standard deviation over 2 seeds; all other rows one seed. Chronos-2 rows are scored on every 4th test anchor (462 anchors). Best value per column in bold.}
+\label{tab:main}
+\footnotesize
+\resizebox{\textwidth}{!}{\input{tables/main_compact.tex}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Transitions. \emph{Emergence}: free now, congested at $t+h$. \emph{Persistence}: congested now and at $t+h$. \emph{Dissipation}: congested now, free at $t+h$. Test events at 16 / 32 / 64 min: emergence 54,762 / 63,867 / 75,531 (among about 7.4\,M free cells), dissipation 54,686 / 63,632 / 74,766. Persistence (repeat the current state) cannot predict a change, so its emergence and dissipation F1 are 0. Seeds as in \cref{tab:main}.}
+\label{tab:transitions}
+\footnotesize
+\resizebox{\textwidth}{!}{\input{tables/transitions.tex}}
+\end{table*}
+
+\textbf{Main comparison (\cref{tab:main}).}
+Every learned model beats both simple rules on AUPRC. Chronos + GAT with the road graph is best at all three horizons: 0.798, 0.764 and 0.726 at 16, 32 and 64 minutes. Repeating the current state (persistence) gets 0.617, 0.549 and 0.466, so the gain grows with the horizon. The models trained from scratch are close at 16 minutes (STGCN 0.789, GWN with the road graph 0.788, DCRNN 0.786), but further behind at 64 minutes (DCRNN 0.698, STGCN 0.697), a gap of 0.029. AUROC tells the same story with less spread: 0.982 to 0.988 for the learned models at 16 minutes, against 0.905 for persistence.
+
+The foundation model alone is not enough. Chronos-Bolt zero-shot reaches 0.693 and 0.570 AUPRC, well above persistence but far below every trained model. Chronos-2 is a little better (0.721 and 0.592 on its subset of anchors), and grouping 64 nearby roads so that they can attend to each other helps it slightly (0.727 and 0.606). Training the small adapter on top of the frozen Chronos-Bolt adds 0.105 AUPRC at 16 minutes and 0.156 at 64 minutes over Chronos-Bolt zero-shot.
+
+On MAE the picture is mixed. GWN (road or adaptive graph) has the lowest MAE at 16 minutes (0.0108, against 0.0114 for persistence), and Chronos + MLP the lowest at 32 and 64 minutes (0.0121 and 0.0132). Chronos + GAT is close (0.0110, 0.0123, 0.0138).
+
+\textbf{Transitions (\cref{tab:transitions}, \cref{fig:transitions}).}
+The three transitions are very different problems.
+\emph{Persistence} is easy: repeating the current state already gets F1 0.832 at 16 minutes, and the best model (Chronos + GAT) gets 0.850.
+\emph{Dissipation} is harder, and here the historical average is the best model at every horizon (F1 0.553, 0.607 and 0.667). Many jams clear on a daily rhythm, for example after the evening peak, and a time-of-day table knows that. The best learned model at 64 minutes is Chronos + GAT with road and learned graphs (0.653).
+\emph{Emergence} is the hardest. At 16 minutes only 0.74\% of free cells turn congested (54,762 of 7,407,522). The best emergence F1 at 16 minutes comes from DCRNN (0.287) and STGCN (0.285), which beat every Chronos adapter (0.240 to 0.251). At 64 minutes the adapters with a graph are best: Chronos + GAT road + learned 0.351, Chronos + GAT road 0.347, against 0.321 for the MLP adapter and 0.327 for STGCN.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\columnwidth]{figures/transition_f1.pdf}
+  \caption{F1 for each transition, 16 and 64 minutes ahead (single seed for every bar). Persistence is easy for all models; emergence is hard for all; the historical average is the best at dissipation.}
+  \label{fig:transitions}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Graph and input ablations. AUPRC for ``congested'' at 16 / 32 / 64 minutes and emergence F1 at 32 minutes. $^*$2 seeds. Epochs for DCRNN in brackets: all runs had the same 80-minute budget but reached different numbers of epochs.}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & 16\,min & 32\,min & 64\,min & Em.\ F1 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Chronos-Bolt + adapter}} \\
+GAT, road graph$^*$          & 0.798 & 0.764 & 0.726 & 0.290 \\
+MLP, no graph$^*$            & 0.795 & 0.760 & 0.722 & 0.274 \\
+GAT, learned graph           & 0.795 & 0.760 & 0.722 & 0.287 \\
+GAT, road + learned          & 0.797 & 0.762 & 0.723 & 0.310 \\
+GAT road, no Chronos embedding & 0.793 & 0.755 & 0.710 & 0.284 \\
+GAT road, no position feats  & 0.798 & 0.764 & 0.725 & 0.318 \\
+GAT road, no weather         & 0.799 & 0.765 & 0.728 & 0.303 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Graph WaveNet}} \\
+no graph                     & 0.785 & 0.739 & 0.680 & 0.265 \\
+road graph                   & 0.788 & 0.747 & 0.694 & 0.292 \\
+adaptive graph               & 0.782 & 0.737 & 0.679 & 0.268 \\
+road + adaptive              & 0.786 & 0.742 & 0.686 & 0.273 \\
+road + adaptive, no position & 0.785 & 0.741 & 0.685 & 0.262 \\
+road + adaptive, no weather  & 0.785 & 0.742 & 0.686 & 0.245 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{DCRNN}} \\
+all inputs (6 ep.)           & 0.786 & 0.748 & 0.698 & 0.298 \\
+no position feats (10 ep.)   & 0.782 & 0.742 & 0.692 & 0.310 \\
+no weather (10 ep.)          & 0.785 & 0.745 & 0.697 & 0.304 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Does the graph help? (\cref{tab:ablation})}
+A little. With all training data, the GAT adapter beats its matched no-graph twin by 0.003, 0.004 and 0.004 AUPRC at the three horizons. This is small, but larger than the seed spread (at most 0.0015), and it is consistent: the road graph helps most on trunk roads (+0.011 AUPRC at 32 minutes) and primary roads (+0.008), and not on motorways (\cref{tab:roadtype} in the Appendix). It also helps emergence at 64 minutes (F1 0.347 against 0.321). The learned graph adds nothing over the MLP. For GWN, the road graph adds 0.003 at 16 minutes and 0.014 at 64 minutes over no graph, while the learned (adaptive) matrix does slightly worse than no graph.
+
+The graph helps the ranking, not the size of the error at long horizons. Per segment, Chronos + GAT has a lower MAE than Chronos + MLP on 69.7\% of segments at 16 minutes but only on 31.4\% at 64 minutes (\cref{fig:errormaps} in the Appendix). Against GWN with the road graph the split is about even (55.8\% and 48.1\%).
+
+\textbf{Which inputs matter?}
+The Chronos embedding matters most: without it, keeping only Chronos's forecast numbers, AUPRC drops by 0.016 at 64 minutes. Position features and weather change AUPRC by at most 0.006 for any model. Note that the DCRNN ablation runs reached 10 epochs while the main DCRNN run reached only 6, so those rows are not a like-for-like comparison.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\columnwidth]{figures/learning_curve.pdf}
+  \caption{AUPRC for ``congested'' against the share of the training period used, 16 and 64 minutes ahead. One seed per point, except the 100\% Chronos points (2 seeds).}
+  \label{fig:littledata}
+\end{figure}
+
+\textbf{Little data (\cref{fig:littledata}).}
+The foundation model pays off most when data is short. Chronos + MLP is the best model at every reduced share: at 64 minutes it gets 0.639, 0.679 and 0.700 AUPRC with 5, 10 and 25\% of the training period. With 25\% it already matches DCRNN trained on all of it (0.698). Chronos + GAT is below the MLP at every reduced share (0.628, 0.664, 0.693) and only takes the lead with all the data, so the graph layers need more data to be useful. DCRNN suffers most from little data: at 5\% it drops to 0.548 at 64 minutes. GWN without a graph is slightly better than GWN with road and adaptive graphs from 5 to 25\%.
+
+\textbf{Breakdowns (Appendix).}
+Motorways are the hardest road class for every model (best AUPRC 0.594 at 32 minutes; 0.95\% of their test cells are congested) and secondary roads the easiest (up to 0.797). Peak hours (08--10 and 17--20\,h) have higher AUPRC than off-peak for all models, because jams are more common then (4.25\% against 2.03\% of cells), but also about twice the MAE (Chronos + GAT: 0.0185 against 0.0106).
+
+\textbf{PM2.5 side study.}
+Chronos-2 forecasts PM2.5 much better than repeating the last value: on the test days, MAE at 6 hours is 22.4\,$\mu$g/m$^3$ against 37.2 for persistence. Adding recent zone traffic as a covariate barely changes it (22.3 at 6 hours; 10.76 against 10.75 at 1 hour), while weather helps a little (21.8 at 6 hours). In the panel regression without date effects, more congestion goes with slightly \emph{lower} PM2.5 one hour later ($-6.8$\,$\mu$g/m$^3$ per 0.1 of score, 95\% CI $[-13.8, 0.3]$, $p=0.06$). With date fixed effects this becomes $-0.7$ (CI $[-6.4, 5.1]$, $p=0.81$). So the negative link came from whole days that differ, for example rainy monsoon days with clean air and slow traffic, and not from traffic within a day. Between areas (\cref{fig:pm25} in the Appendix), busier zones did not have higher PM2.5: Pearson $r=-0.18$ ($p=0.71$, exact permutation test, $n=7$). With 7 points even a strong true correlation would often be missed, so this means ``not detected'', not ``no effect''.
+
+%=====================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{What we completed.} Since the mid-project report we extracted all 113 days (9,476 screenshots, 43.4\,M rows) and checked the result with an automatic self-check. We added the position features, weather and cleaning flags, and built the model input $X$ with masks and a fixed split. We trained 42 runs: persistence, historical average, Graph WaveNet with four graph settings, DCRNN, STGCN, zero-shot Chronos-Bolt and Chronos-2, our Chronos + GATv2 adapter and its no-graph control, input ablations and a little-data curve. All models write one shared prediction file and are scored by the same script. We also ran the two PM2.5 analyses.
+
+\textbf{Is the problem answered?} Partly, and we can say which part.
+\emph{Congested or not:} yes. Every learned model clearly beats both simple rules, and the best reaches 0.726 AUPRC an hour ahead against 0.466 for repeating the current state.
+\emph{Persistence:} easy. Repeating the current state already gets most of it (F1 0.832 at 16 minutes), and models add little.
+\emph{Dissipation:} moderate. The best F1 is 0.667 at 64 minutes, and it comes from the time-of-day average, so knowing \emph{when} jams usually clear is worth as much as any of our models.
+\emph{Emergence:} the hardest and the least solved. At 16 minutes only 0.74\% of free cells turn congested. The best model (DCRNN) catches 22.8\% of these with a precision of 38.7\% (F1 0.287); at 64 minutes the best (Chronos + GAT road + learned) catches 29.1\% with a precision of 44.2\% (F1 0.351, base rate 1.02\%). The same model's emergence AUPRC at 16 minutes, 0.281 (the best of all models), is about 38 times the base rate. This is far above chance, but a live alert that misses about three jams in four and is wrong more than half the time is not yet useful on its own.
+\emph{Space:} most of the skill comes from each road's own history, and neighbours add little (0.003--0.004 AUPRC). We think this is a real finding about this data, not a failure to train the graph: the matched no-graph control, three graph types and two model families all agree.
+
+\textbf{Why does the graph add so little?} These are our hypotheses; we did not test them. First, the step is about 16 minutes. A queue may spread along a 450\,m segment and into the next one faster than that, so when we see it, it may already be in the segment's own history. Second, 916 two-way segments share one reading with their opposite direction, which blurs direction on those roads. Third, jams are rare (0.6\% of free cells turn red in the next step), so there are few examples of a jam passing from one road to the next. More generally, the labels are coarse colour states rather than speeds, the test period comes after a season change, and many jams have causes we cannot see, such as accidents, road works or events.
+
+\textbf{Challenges.}
+\emph{Compute:} free Kaggle and Colab GPUs gave each run an 80- to 90-minute budget. The adapters finished in 7 to 36 minutes, but GWN with a graph and DCRNN were stopped after 6 to 17 epochs, so the comparison may favour the adapter. \emph{Scale:} 262\,GB of images took about 8 hours to process with two workers on a laptop, after we made the extractor resumable and memory-safe. \emph{Cache size:} the full Chronos encoder output would need hundreds of GB; pooling and PCA cut it to about 10\,GB. \emph{Season shift:} training covers June to early September and testing late September to October.
+
+\textbf{Limitations.}
+The labels are Google's colours, not speeds, and Google does not publish how it picks them. Only main roads that Google draws are included (about 57\% of main-road length). Only the two main Chronos adapters have two seeds; everything else has one, so differences below about 0.003 AUPRC should not be over-read. Chronos-2 was scored on a quarter of the test anchors. In the little-data curve the adapter's PCA and normalisation still use the full training period. The DCRNN ablations had different epoch counts. When we re-score all models at a stricter cut ($r\ge0.5$, Appendix), the ranking disappears and graph models almost never predict emergence; the models were not trained for that label, so it is outside their design. The PM2.5 study rests on 7 low-cost sensors in one season without winter smog, and all its results are associations.
+
+%=====================================================================
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We built a road-segment graph dataset of congestion for Lahore from map screenshots, with unknown road kept unknown, and used it to forecast congestion up to an hour ahead. All planned runs are finished. A frozen Chronos-Bolt with a small GATv2 adapter gave the best AUPRC at every horizon and trained in minutes. With little data, the same adapter without a graph was best, and with a quarter of the training period it matched DCRNN trained on all of it. The road graph added only a little, and only with the full training set. Predicting that a congested road stays congested is easy, a time-of-day average predicts clearing best, and predicting new jams remains hard. Traffic did not help forecast PM2.5 and was not linked to it in our data.
+
+\textbf{Future work.} (i)~Denser data, ideally real speeds or travel times rather than colour states, and shorter intervals between snapshots. (ii)~Event and incident data (accidents, road works, gatherings) to explain jams that start without warning. (iii)~More seeds for every model, and longer training budgets for GWN and DCRNN, to confirm the gaps. (iv)~More seasons and cities, including winter, which would also give the PM2.5 study the smog season. (v)~Event-level emergence alerts: predict ``a jam will start on this road within the hour'' as one event instead of cell by cell, and combine the model with the time-of-day average, which is best at dissipation.
+
+\section*{Acknowledgment}
+We thank our course TA, Aleem Shakeel, for providing the archive of Google Maps traffic screenshots of Lahore.
+
+%=====================================================================
+{\footnotesize
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+}
+
+\section*{LLM Usage Statement}
+We used Claude (Anthropic) as a coding and research assistant. It helped write and debug the preprocessing pipeline (graph construction, colour extraction, the resumable runner), run the analyses and baselines; and search for and verify literature. The report was written by us, with LLM assistance utilised for correcting grammatical issues and formatting LaTeX syntax. All design decisions (graph definition, label rules, masking, splits and research questions) were made by us, and all results and text were reviewed by us. Every citation was checked against its source, and all reported numbers come from our own output files.
+
+\section*{Code Availability}
+All code (dataset pipeline, models, training notebooks and result tables) is at \repo. The screenshots themselves are too large for the repository (262\,GB).
+
+%=====================================================================
+\FloatBarrier
+\appendix
+
+\subsection{Dataset files}
+\begin{table}[h]
+\centering
+\caption{Main dataset files. Tables join on \texttt{seg\_id} (0--4576, also the node index) and \texttt{timestamp}.}
+\label{tab:files}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash\scriptsize}p{0.40\columnwidth}>{\raggedright\arraybackslash}p{0.54\columnwidth}@{}}
+\toprule
+File & One row = \\
+\midrule
+\texttt{segments.parquet} & one segment (node): name, road class, length, geometry \\
+\texttt{adjacency.parquet} & one edge: src drives into dst, junction, distance \\
+\texttt{traffic\_<day>.parquet} & segment $\times$ screenshot: seen, orange, red, dark-red shares (43.4\,M rows) \\
+\texttt{runs\_<day>.parquet} & one coloured stretch with start and end in metres (117.5\,M rows) \\
+\texttt{screenshot\_flags.parquet} & screenshot: failed-tile share, blank, usable \\
+\texttt{weather\_hourly.parquet} & weather grid cell $\times$ hour (Open-Meteo) \\
+\texttt{zone\_hourly.parquet} & PM2.5 sensor $\times$ hour with zone traffic and weather \\
+\texttt{model\_input/} & $X$ ($9429\times4577\times12$), mask, time, weather, static features, split \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\subsection{Breakdowns by road class and time of day}
+
+All values at 32 minutes ahead. Test positive rate by road class: motorway 0.95\%, primary 3.70\%, secondary 3.29\%, tertiary 1.25\%, trunk 2.47\%. Peak hours (08--10 and 17--20\,h): 4.25\%, off-peak 2.03\%.
+
+\begin{table}[h]
+\centering
+\caption{AUPRC for ``congested'' by road class, 32 minutes ahead.}
+\label{tab:roadtype}
+\footnotesize
+\resizebox{\columnwidth}{!}{\input{tables/road_type_AUPRC.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Emergence F1 by road class, 32 minutes ahead.}
+\label{tab:roadtype_em}
+\footnotesize
+\resizebox{\columnwidth}{!}{\input{tables/road_type_EmF1.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{MAE of the congestion score by road class, 32 minutes ahead.}
+\label{tab:roadtype_mae}
+\footnotesize
+\resizebox{\columnwidth}{!}{\input{tables/road_type_MAE.tex}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{AUPRC for ``congested, peak (08--10 and 17--20\,h) against off-peak, 32 minutes ahead.}
+\label{tab:peak}
+\footnotesize
+\input{tables/peak_AUPRC.tex}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Emergence F1, peak (08--10 and 17--20\,h) against off-peak, 32 minutes ahead.}
+\label{tab:peak_em}
+\footnotesize
+\input{tables/peak_EmF1.tex}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{MAE of the congestion score, peak (08--10 and 17--20\,h) against off-peak, 32 minutes ahead.}
+\label{tab:peak_mae}
+\footnotesize
+\input{tables/peak_MAE.tex}
+\end{table}
+
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.49\columnwidth]{figures/error_diff_map_fm_gat_map_s0_vs_fm_mlp_map_s0_h1.pdf}\hfill
+  \includegraphics[width=0.49\columnwidth]{figures/error_diff_map_fm_gat_map_s0_vs_fm_mlp_map_s0_h4.pdf}\\[2pt]
+  \includegraphics[width=0.49\columnwidth]{figures/error_diff_map_fm_gat_map_s0_vs_gwn_map_s0_h1.pdf}\hfill
+  \includegraphics[width=0.49\columnwidth]{figures/error_diff_map_fm_gat_map_s0_vs_gwn_map_s0_h4.pdf}
+  \caption{Per-segment MAE of Chronos + GAT (road) minus that of a second model; blue means Chronos + GAT is better (seed 0). Top: against Chronos + MLP, at 16 minutes (GAT better on 69.7\% of segments) and 64 minutes (31.4\%). Bottom: against GWN with the road graph (55.8\% and 48.1\%).}
+  \label{fig:errormaps}
+\end{figure}
+
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\columnwidth]{figures/auprc_vs_horizon.pdf}
+  \caption{AUPRC for ``congested'' at 16, 32 and 64 minutes for the main models (values in \cref{tab:main}).}
+  \label{fig:horizon}
+\end{figure}
+
+
+\begin{table}[h]
+\centering
+\caption{AUPRC for ``congested'' with 5, 10, 25 and 100\% of the training period (the data behind \cref{fig:littledata}).}
+\label{tab:littledata}
+\footnotesize
+\resizebox{\columnwidth}{!}{\input{tables/little_data_auprc.tex}}
+\end{table}
+
+\subsection{Re-scored at the stricter cut $r\ge0.5$}
+Here a segment counts as congested only when at least half of its seen length is red (0.8\% of test cells). The scores come from each model's predicted red share, cut at 0.5. The models were trained for the 0.2 label, and the red share was learned with an MAE loss, so this test is outside what they were built for. All learned models fall into a narrow band (AUPRC 0.582 to 0.596 at 16 minutes), repeating the current state has the best F1, and the graph models almost never predict emergence (F1 0.000 to 0.030).
+
+\begin{table*}[t]
+\centering
+\caption{All models re-scored with ``congested'' $=r\ge0.5$ (outside the training design; see text).}
+\label{tab:rethresh}
+\footnotesize
+\resizebox{0.8\textwidth}{!}{\input{tables/rethresh_0.5.tex}}
+\end{table*}
+
+
+\begin{table}[h]
+\centering
+\caption{Trainable parameters, epochs and training minutes (mean over seeds where there are two). Graph models: at most 40 epochs, patience 6, 80-minute budget. Adapters: at most 30 epochs, patience 5, 90-minute budget; their numbers exclude the frozen Chronos-Bolt and the one-off run that builds its cache. Chronos-2 zero-shot inference took 91.1 min (univariate) and 82.1 min (grouped) on every 4th test anchor.}
+\label{tab:cost}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Model & Params & Epochs & Min. & Stopped by \\
+\midrule
+GWN, no graph        & 247,721 & 16   & 43.5 & early stopping \\
+GWN, road graph      & 280,489 & 17   & 80.3 & time budget \\
+GWN, adaptive        & 355,645 & 12   & 80.4 & time budget \\
+GWN, road + adaptive & 388,413 & 9    & 80.5 & time budget \\
+DCRNN                & 422,403 & 6    & 80.9 & time budget \\
+STGCN                & 37,289  & 37   & 47.8 & early stopping \\
+Chronos + MLP        & 259,663 & 19.5 & 6.9  & early stopping \\
+Chronos + GAT, road  & 261,967 & 26.5 & 16.6 & early stopping \\
+Chronos + GAT, learned & 234,975 & 16 & 15.0 & early stopping \\
+Chronos + GAT, road + learned & 435,423 & 27 & 36.0 & early stopping \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_pm25_between_areas.pdf}
+  \caption{E8c, exploratory and not causal. Mean PM2.5 of each of the 7 usable sensors against the mean congestion score of the roads within 1.5\,km: (a)~raw means, (b)~difference from the city-wide hourly mean. No significant association ($n=7$).}
+  \label{fig:pm25}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig2_city_map.pdf}
+  \caption{The 4,577 directed segments by road class (left) and mean congestion score at 17--21\,h over the first 14 days (right); triangles mark the 7 usable PM2.5 sensors.}
+  \label{fig:citymap}
+\end{figure}
+
+\end{document}

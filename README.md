@@ -27,7 +27,7 @@ phase1/                   all code
   models/fm_adapter/        Chronos cache, GAT / MLP adapter, zero-shot, PM2.5 experiment (E8b), tests
   run_queue.py              runs the training queues of the notebooks (parallel GPUs, skip / resume, time guard)
   results/                  small results (metrics, tables, figures); big prediction files stay out of git
-notebooks/                00 build model input (Colab), 01-02 training on Kaggle (2 GPUs), 03 extra runs (Colab)
+notebooks/                00 build model input (Colab), 01, 02, 04 training on Kaggle (2 GPUs), 03 extra runs (Colab)
   kaggle/                   kernel-metadata.json for `kaggle kernels push`
 prototype/                our first prototype (OSM graph download, colour rules, map matching)
 reports/                  mid_progress/ (submitted report + LaTeX), final/ (final report)
@@ -36,19 +36,26 @@ sample_dataset/           where the 6 reference screenshots go (not in git, see 
 
 ## Results
 
-Test set, horizons 1 / 2 / 4 steps. Filled in from `phase1/results/tables/main.csv` after the training runs.
+Test set (2025-09-23 to 10-14), 16 and 64 minutes ahead. From `phase1/results/tables/main_compact.csv`;
+the full analysis is in the final report, [reports/final/main.pdf](reports/final/main.pdf), and the numbers digest in
+[phase1/results/RESULTS_FOR_REPORT.md](phase1/results/RESULTS_FOR_REPORT.md).
 
-| Model | MAE (h=1) | AUPRC congested (h=1) | MAE (h=4) | AUPRC congested (h=4) |
+| Model | MAE (16 min) | AUPRC congested (16 min) | MAE (64 min) | AUPRC congested (64 min) |
 |---|---|---|---|---|
-| Persistence | | | | |
-| Historical average | | | | |
-| Graph WaveNet (map + adaptive) | | | | |
-| DCRNN | | | | |
-| STGCN | | | | |
-| Chronos-Bolt zero-shot | | | | |
-| Chronos-2 zero-shot | | | | |
-| Chronos-Bolt + MLP adapter | | | | |
-| **Chronos-Bolt + GAT adapter (ours)** | | | | |
+| Persistence | 0.0114 | 0.617 | 0.0157 | 0.466 |
+| Historical average | 0.0180 | 0.564 | 0.0180 | 0.564 |
+| Graph WaveNet (road graph) | 0.0108 | 0.788 | 0.0140 | 0.694 |
+| Graph WaveNet (road + adaptive) | 0.0109 | 0.786 | 0.0142 | 0.686 |
+| DCRNN | 0.0113 | 0.786 | 0.0146 | 0.698 |
+| STGCN | 0.0110 | 0.789 | 0.0145 | 0.697 |
+| Chronos-Bolt zero-shot | 0.0113 | 0.693 | 0.0147 | 0.570 |
+| Chronos-2 zero-shot, grouped (every 4th anchor) | 0.0109 | 0.727 | 0.0142 | 0.606 |
+| Chronos-Bolt + MLP adapter (no graph, 2 seeds) | 0.0112 | 0.795 | 0.0132 | 0.722 |
+| **Chronos-Bolt + GAT adapter, road graph (ours, 2 seeds)** | 0.0110 | **0.798** | 0.0138 | **0.726** |
+
+In short: the frozen Chronos-Bolt with a small adapter is best on AUPRC; the road graph adds only +0.003 to +0.004
+AUPRC over the matched no-graph adapter, and with less training data the no-graph adapter is better. Jams that start
+(emergence) remain hard to predict, and a time-of-day average is best at predicting jams that clear.
 
 ## How to reproduce
 
@@ -71,7 +78,8 @@ Three notebooks run in parallel:
 |---|---|---|---|
 | `01_kaggle_fm_adapter.ipynb` | Kaggle, T4 x2 | Chronos-Bolt cache; GAT / MLP adapters, graph and input ablations, little-data curve, Bolt and Chronos-2 zero-shot | ~5-6 h |
 | `02_kaggle_graph_models.ipynb` | Kaggle, T4 x2 | Graph WaveNet (4 adjacency settings), DCRNN, STGCN, input ablations, baselines | ~6 h |
-| `03_colab_extra_runs.ipynb` | Colab, 1 GPU (browser or CLI) | DCRNN input ablations, little-data curve for GWN / DCRNN | ~7 h |
+| `03_colab_extra_runs.ipynb` | Colab, 1 GPU (browser or CLI) | DCRNN input ablations, little-data curve for DCRNN | ~3 h |
+| `04_kaggle_gwn_little_data.ipynb` | Kaggle, T4 x2 | little-data curve for Graph WaveNet (road + adaptive, no graph) | ~1.5 h |
 
 The two Kaggle notebooks run at the same time (two sessions, four T4s). `03_colab_extra_runs.py` is the same
 notebook as a plain script for headless runs; it reads `KAGGLE_USERNAME` / `KAGGLE_KEY` from the environment.

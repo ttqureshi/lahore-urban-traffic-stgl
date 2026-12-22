@@ -159,7 +159,7 @@ def to_latex(mean, std, cols, header_groups, caption_cols, d=3, best=None):
     bests = {}
     for c in cols:
         if best and c in mean and mean[c].notna().any():
-            lower = any(c.startswith(k) for k in ("mae", "rmse"))
+            lower = best == "min" or any(c.startswith(k) for k in ("mae", "rmse"))
             bests[c] = mean[c].min() if lower else mean[c].max()
     for i in range(len(mean)):
         row = mean.iloc[i]
@@ -184,7 +184,8 @@ def write(df_mean, df_std, cols, name, out_dir, header_groups, sub, d=3, best=Tr
     df_mean[keep].to_csv(os.path.join(out_dir, f"{name}.csv"), index=False)
     with open(os.path.join(out_dir, f"{name}.tex"), "w") as fh:
         fh.write(to_latex(df_mean.reset_index(drop=True),
-                          None if df_std is None else df_std.reset_index(drop=True), cols, header_groups, sub, d, best))
+                          None if df_std is None else df_std.reset_index(drop=True), cols, header_groups, sub, d,
+                          "min" if "MAE" in name else best))
 
 
 def hz_label(h):

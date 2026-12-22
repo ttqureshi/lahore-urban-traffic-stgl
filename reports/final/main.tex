@@ -264,7 +264,7 @@ We rank models by AUPRC. MAE is less useful here: most cells are green and stay 
 \end{table*}
 
 \textbf{Main comparison (\cref{tab:main}).}
-Every learned model beats both simple rules on AUPRC. Chronos + GAT with the road graph is best at all three horizons: 0.798, 0.764 and 0.726 at 16, 32 and 64 minutes. Repeating the current state (persistence) gets 0.617, 0.549 and 0.466, so the gain grows with the horizon. The models trained from scratch are close at 16 minutes (STGCN 0.789, GWN with the road graph 0.788, DCRNN 0.786), but further behind at 64 minutes (DCRNN 0.698, STGCN 0.697), a gap of 0.029. AUROC tells the same story with less spread: 0.982 to 0.988 for the learned models at 16 minutes, against 0.905 for persistence.
+Every learned model beats both simple rules on AUPRC. Chronos + GAT with the road graph is best at all three horizons: 0.798, 0.764 and 0.726 at 16, 32 and 64 minutes. Repeating the current state (persistence) gets 0.617, 0.549 and 0.466, so the gain grows with the horizon. The models trained from scratch are close at 16 minutes (STGCN 0.789, GWN with the road graph 0.788, DCRNN 0.786), but further behind at 64 minutes (DCRNN 0.698, STGCN 0.697), a gap of 0.028 to DCRNN. AUROC tells the same story with less spread: 0.982 to 0.988 for the learned models at 16 minutes, against 0.905 for persistence.
 
 The foundation model alone is not enough. Chronos-Bolt zero-shot reaches 0.693 and 0.570 AUPRC, well above persistence but far below every trained model. Chronos-2 is a little better (0.721 and 0.592 on its subset of anchors), and grouping 64 nearby roads so that they can attend to each other helps it slightly (0.727 and 0.606). Training the small adapter on top of the frozen Chronos-Bolt adds 0.105 AUPRC at 16 minutes and 0.156 at 64 minutes over Chronos-Bolt zero-shot.
 
@@ -274,7 +274,7 @@ On MAE the picture is mixed. GWN (road or adaptive graph) has the lowest MAE at 
 The three transitions are very different problems.
 \emph{Persistence} is easy: repeating the current state already gets F1 0.832 at 16 minutes, and the best model (Chronos + GAT) gets 0.850.
 \emph{Dissipation} is harder, and here the historical average is the best model at every horizon (F1 0.553, 0.607 and 0.667). Many jams clear on a daily rhythm, for example after the evening peak, and a time-of-day table knows that. The best learned model at 64 minutes is Chronos + GAT with road and learned graphs (0.653).
-\emph{Emergence} is the hardest. At 16 minutes only 0.74\% of free cells turn congested (54,762 of 7,407,522). The best emergence F1 at 16 minutes comes from DCRNN (0.287) and STGCN (0.285), which beat every Chronos adapter (0.240 to 0.251). At 64 minutes the adapters with a graph are best: Chronos + GAT road + learned 0.351, Chronos + GAT road 0.347, against 0.321 for the MLP adapter and 0.327 for STGCN.
+\emph{Emergence} is the hardest. At 16 minutes only 0.74\% of free cells turn congested (54,762 of 7,407,522). The best emergence F1 at 16 minutes comes from DCRNN (0.287) and STGCN (0.285), which beat every Chronos adapter (0.240 to 0.251). At 64 minutes the adapters with a graph are best: Chronos + GAT road + learned 0.351, Chronos + GAT road 0.347, against 0.321 for the MLP adapter and 0.326 for STGCN.
 
 \begin{figure}[t]
   \centering
